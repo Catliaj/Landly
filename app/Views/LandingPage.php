@@ -14,8 +14,11 @@ $listingMapPins = array_values(array_filter(
         return [
             'id' => (int) ($listing['listing_id'] ?? 0),
             'title' => (string) ($listing['title'] ?? 'Untitled Listing'),
-            'location' => (string) ($listing['location_label'] ?? 'Location unavailable'),
+            'location' => (string) ($listing['location_label'] ?? 'Nasugbu, Batangas'),
             'price' => (float) ($listing['price_value'] ?? 0),
+            'area' => (float) ($listing['area_value'] ?? 0),
+            'type' => (string) ($listing['property_type_label'] ?? 'Land'),
+            'image' => (string) ($listing['image_url'] ?? base_url('default1.png')),
             'lat' => $lat,
             'lng' => $lng,
         ];
@@ -23,68 +26,54 @@ $listingMapPins = array_values(array_filter(
     static fn(?array $pin): bool => is_array($pin)
 ));
 $availableResultCount = count($availableListings);
+$jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Landly | Buy & Sell Lands</title>
+    <title>Landly | Find and Secure Premium Land in Nasugbu</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
     <style>
         :root {
-            --green-900: #0f1b1b;
-            --green-800: #14312c;
-            --cream-100: #f5f5dc;
-            --cream-200: #efe7d8;
-            --accent: #d2b48c;
-            --text-dark: #0f1b1b;
+            --emerald-900: #134e35;
+            --emerald-800: #165b3e;
+            --emerald-700: #186a48;
+            --emerald-600: #1f7a52;
+            --emerald-100: #e7f3ec;
+            --emerald-50: #f3f9f5;
+            --bg-page: #f7f9f8;
+            --surface: #ffffff;
+            --border: #e5e7eb;
+            --border-strong: #d1d5db;
+            --text-primary: #111827;
+            --text-secondary: #4b5563;
+            --text-muted: #6b7280;
+            --shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.05);
+            --shadow-md: 0 6px 20px rgba(17, 24, 39, 0.08);
+            --shadow-lg: 0 18px 40px rgba(17, 24, 39, 0.14);
         }
 
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: "Inter", system-ui, sans-serif;
+            font-family: "Inter", system-ui, -apple-system, sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth;
         }
 
         body {
-            background-color: var(--green-900);
-            color: var(--cream-100);
-            line-height: 1.6;
+            background-color: var(--bg-page);
+            color: var(--text-primary);
+            line-height: 1.5;
             overflow-x: hidden;
-            position: relative;
-        }
-
-        body::before {
-            content: "";
-            position: fixed;
-            inset: 0;
-            background-image:
-                radial-gradient(circle at 20% 30%, rgba(210, 180, 140, 0.03) 0%, transparent 25%),
-                radial-gradient(circle at 80% 70%, rgba(210, 180, 140, 0.025) 0%, transparent 30%),
-                radial-gradient(circle at 50% 50%, rgba(20, 49, 44, 0.15) 0%, transparent 50%),
-                url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23d2b48c' fill-opacity='0.015'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        body::after {
-            content: "";
-            position: fixed;
-            inset: 0;
-            background:
-                linear-gradient(180deg, transparent 0%, rgba(15, 27, 27, 0.3) 50%, rgba(15, 27, 27, 0.6) 100%);
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        body > * {
-            position: relative;
-            z-index: 1;
         }
 
         img {
@@ -92,367 +81,153 @@ $availableResultCount = count($availableListings);
             display: block;
         }
 
-        /* === ANIMATIONS === */
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(40px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        @keyframes fadeInDown {
-            from {
-                opacity: 0;
-                transform: translateY(-30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        @keyframes fadeInLeft {
-            from {
-                opacity: 0;
-                transform: translateX(-40px);
-            }
-            to {
-                opacity: 1;
-                transform: translateX(0);
-            }
-        }
-
-        @keyframes fadeInRight {
-            from {
-                opacity: 0;
-                transform: translateX(40px);
-            }
-            to {
-                opacity: 1;
-                transform: translateX(0);
-            }
-        }
-
-        @keyframes scaleIn {
-            from {
-                opacity: 0;
-                transform: scale(0.9);
-            }
-            to {
-                opacity: 1;
-                transform: scale(1);
-            }
-        }
-
-        @keyframes float {
-            0%, 100% {
-                transform: translateY(0);
-            }
-            50% {
-                transform: translateY(-15px);
-            }
-        }
-
-        @keyframes pulse {
-            0%, 100% {
-                transform: scale(1);
-                opacity: 1;
-            }
-            50% {
-                transform: scale(1.05);
-                opacity: 0.8;
-            }
-        }
-
-        @keyframes shimmer {
-            0% {
-                background-position: -200% 0;
-            }
-            100% {
-                background-position: 200% 0;
-            }
-        }
-
-        @keyframes glow {
-            0%, 100% {
-                box-shadow: 0 0 20px rgba(210, 180, 140, 0.3);
-            }
-            50% {
-                box-shadow: 0 0 40px rgba(210, 180, 140, 0.6);
-            }
-        }
-
-        @keyframes rotate {
-            from {
-                transform: rotate(0deg);
-            }
-            to {
-                transform: rotate(360deg);
-            }
-        }
-
-        @keyframes slideInScale {
-            from {
-                opacity: 0;
-                transform: scale(0.8) translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: scale(1) translateY(0);
-            }
-        }
-
-        @keyframes textReveal {
-            from {
-                clip-path: inset(0 100% 0 0);
-            }
-            to {
-                clip-path: inset(0 0 0 0);
-            }
-        }
-
-        @keyframes borderGlow {
-            0%, 100% {
-                border-color: rgba(210, 180, 140, 0.3);
-            }
-            50% {
-                border-color: rgba(210, 180, 140, 0.7);
-            }
-        }
-
-        /* Scroll reveal classes */
-        .reveal {
-            opacity: 0;
-            transform: translateY(30px);
-            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        .reveal.active {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        .reveal-left {
-            opacity: 0;
-            transform: translateX(-50px);
-            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        .reveal-left.active {
-            opacity: 1;
-            transform: translateX(0);
-        }
-
-        .reveal-right {
-            opacity: 0;
-            transform: translateX(50px);
-            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        .reveal-right.active {
-            opacity: 1;
-            transform: translateX(0);
-        }
-
-        .reveal-scale {
-            opacity: 0;
-            transform: scale(0.85);
-            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        .reveal-scale.active {
-            opacity: 1;
-            transform: scale(1);
-        }
-
-        /* Stagger children animations */
-        .stagger-children > * {
-            opacity: 0;
-            transform: translateY(20px);
-            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        .stagger-children.active > *:nth-child(1) { transition-delay: 0.1s; }
-        .stagger-children.active > *:nth-child(2) { transition-delay: 0.2s; }
-        .stagger-children.active > *:nth-child(3) { transition-delay: 0.3s; }
-        .stagger-children.active > *:nth-child(4) { transition-delay: 0.4s; }
-        .stagger-children.active > *:nth-child(5) { transition-delay: 0.5s; }
-        .stagger-children.active > *:nth-child(6) { transition-delay: 0.6s; }
-
-        .stagger-children.active > * {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        /* --- Header --- */
-        header {
-            position: fixed;
-            top: 0; width: 100%;
-            z-index: 100;
-            background: rgba(20, 49, 44, 0.35);
-            backdrop-filter: blur(16px);
-            border-bottom: 1px solid rgba(20, 49, 44, 0.55);
-            box-shadow: 0 12px 30px rgba(8, 18, 17, 0.35);
+        a {
+            color: inherit;
+            text-decoration: none;
         }
 
         .container {
-            width: min(1180px, 92%);
+            width: min(1240px, 100% - 40px);
             margin: 0 auto;
         }
 
-        .nav {
+        /* === HEADER / NAVBAR (Matches Screenshot 1) === */
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-bar {
+            height: 70px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 15px 0;
+            gap: 24px;
         }
 
-        .brand {
-            display: flex; align-items: center; gap: 10px;
-            font-weight: 700; font-size: 1.2rem;
-            cursor: pointer;
-            transition: all 0.3s ease;
+        .brand-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 1.35rem;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
         }
 
-        .brand:hover {
-            transform: scale(1.05);
+        .brand-mark {
+            width: 30px;
+            height: 30px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
         }
 
-        .brand-badge {
-            width: 100px; max-width: 100px; height: auto; max-height: 100px; border-radius: 8px;
-            background: linear-gradient(135deg, var(--accent) 0%, #c9a86c 100%);
-            color: var(--green-900);
-            display: grid; place-items: center;
-            transition: all 0.4s ease;
-            animation: pulse 3s ease-in-out infinite;
-            overflow: hidden;
-        }
-
-        .brand-badge .brand-logo {
-            width: 100px;
+        .brand-mark svg {
+            width: 100%;
             height: 100%;
-            max-height: 100px;
-            object-fit: contain;
             display: block;
-        }
-
-        .brand:hover .brand-badge {
-            transform: rotate(10deg) scale(1.1);
-            box-shadow: 0 5px 20px rgba(210, 180, 140, 0.4);
-        }
-
-        .nav-links a {
-            margin-left: 25px; font-size: 0.9rem; text-decoration: none; color: inherit;
-            position: relative;
-            transition: all 0.3s ease;
-        }
-
-        .nav-links a:hover {
-            color: var(--accent);
         }
 
         .nav-links {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 28px;
+        }
+
+        .nav-links a {
+            font-size: 0.92rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            padding: 22px 2px;
+            position: relative;
+            transition: color 0.2s ease;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--emerald-800);
+            font-weight: 600;
+        }
+
+        .nav-links a.active::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 3px;
+            border-radius: 3px 3px 0 0;
+            background: var(--emerald-700);
         }
 
         .nav-actions {
             display: flex;
             align-items: center;
-            gap: 12px;
-            margin-left: auto;
+            gap: 14px;
         }
 
-        .nav-links a::after {
-            content: "";
-            position: absolute;
-            left: 0;
-            bottom: -6px;
-            width: 0;
-            height: 2px;
-            background: var(--accent);
-            transition: width 0.3s ease;
-        }
-
-        .nav-links a:hover::after {
-            width: 100%;
-        }
-
-        /* --- Hero --- */
-        .hero-section {
-            padding: 160px 0 100px;
-            background: none;
-            text-align: left;
-        }
-
-        .hero-section::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: url('https://t3.ftcdn.net/jpg/02/34/65/14/360_F_234651400_AyM4aKTmhKWHry7mPu9SAukaS71CGNsH.jpg') center/cover no-repeat;
-            filter: blur(3px);
-            transform: scale(1.03);
-            z-index: 0;
-        }
-
-        .hero-section::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(to bottom, rgba(12, 26, 27, 0.7), rgba(12, 26, 27, 0.4));
-            z-index: 1;
-        }
-
-        .hero-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 40px;
-            align-items: center;
-        }
-
-        .hero-content {
-            max-width: 560px;
-            animation: fadeInLeft 1s ease-out;
-        }
-
-        .hero-section h1 {
-            font-family: 'Playfair Display', Georgia, serif;
-            font-style: italic;
-            font-size: clamp(2.8rem, 5.5vw, 4.5rem);
+        .btn-text {
+            font-size: 0.92rem;
             font-weight: 600;
-            margin: 20px 0;
-            line-height: 1.1;
-            letter-spacing: -0.5px;
-            animation: fadeInUp 1s ease-out 0.3s both;
+            color: var(--text-primary);
+            padding: 9px 14px;
+            border-radius: 8px;
+            transition: background 0.2s ease;
         }
 
-        .hero-glass {
-            padding: 18px;
-            border-radius: 22px;
-            background: rgba(239, 231, 216, 0.15);
-            border: 1px solid rgba(202, 164, 110, 0.35);
-            box-shadow: 0 18px 40px rgba(12, 26, 27, 0.35);
-            backdrop-filter: blur(8px);
-            animation: fadeInRight 1s ease-out 0.5s both;
-            transition: all 0.4s ease;
+        .btn-text:hover {
+            background: var(--emerald-50);
+            color: var(--emerald-800);
         }
 
-        .hero-glass:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 25px 50px rgba(12, 26, 27, 0.45);
-            border-color: rgba(210, 180, 140, 0.5);
+        .btn-emerald {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--emerald-800);
+            color: #ffffff;
+            font-size: 0.9rem;
+            font-weight: 600;
+            padding: 10px 18px;
+            border-radius: 8px;
+            border: 1px solid var(--emerald-800);
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
         }
 
-        .hero-slideshow {
+        .btn-emerald:hover {
+            background: var(--emerald-900);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(19, 78, 53, 0.22);
+        }
+
+        /* === HERO BANNER (Matches Screenshot 1) === */
+        .hero-wrapper {
+            padding: 24px 0 12px;
+            background: var(--surface);
+        }
+
+        .hero-banner {
             position: relative;
-            height: 320px;
             border-radius: 18px;
             overflow: hidden;
+            min-height: 440px;
+            display: flex;
+            align-items: center;
+            box-shadow: var(--shadow-md);
+            background: #134e35;
+        }
+
+        .hero-slides {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
         }
 
         .hero-slide {
@@ -461,2166 +236,1335 @@ $availableResultCount = count($availableListings);
             background-size: cover;
             background-position: center;
             opacity: 0;
-            animation: heroSlide 15s ease-in-out infinite;
+            transition: opacity 0.8s ease;
         }
 
-        .hero-slide:nth-child(1) { animation-delay: 0s; }
-        .hero-slide:nth-child(2) { animation-delay: 5s; }
-        .hero-slide:nth-child(3) { animation-delay: 10s; }
-
-        .pill {
-            display: inline-block;
-            padding: 6px 15px;
-            border-radius: 20px;
-            border: 1px solid var(--accent);
-            font-size: 0.8rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            animation: fadeInDown 0.8s ease-out;
-            background: linear-gradient(135deg, rgba(210, 180, 140, 0.1), rgba(210, 180, 140, 0.05));
-            position: relative;
-            overflow: hidden;
+        .hero-slide.active {
+            opacity: 1;
         }
 
-        .pill::before {
-            content: '';
+        .hero-overlay {
             position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(210, 180, 140, 0.3), transparent);
-            animation: shimmer 3s ease-in-out infinite;
-        }
-
-        /* --- WAVY DIVIDER STYLE --- */
-        .wave-container {
-            position: relative;
-            width: 100%;
-            line-height: 0;
-            margin-top: -60px;
-            overflow: hidden;
-        }
-
-        .wave-container svg {
-            width: 100%;
-            height: 160px;
-        }
-
-        .wave-container .wave-layer {
-            transform-origin: center;
-        }
-
-        .wave-container .wave-layer--move {
-            animation: waveShift 8s ease-in-out infinite;
-        }
-
-        .wave-container::after {
-            content: "";
-            position: absolute;
-            left: 0;
-            right: 0;
-            bottom: -1px;
-            height: 60px;
-            z-index: 0;
-            pointer-events: none;
-        }
-
-        .wave-container.wave-cream::after {
-            background: linear-gradient(to bottom, rgba(239, 231, 216, 0), rgba(239, 231, 216, 0.98));
-        }
-
-        .wave-container.wave-green::after {
-            background: linear-gradient(to bottom, rgba(15, 27, 27, 0), rgba(15, 27, 27, 0.98));
-        }
-
-        @keyframes waveShift {
-            0% { transform: translateY(0); }
-            25% { transform: translateY(-4px); }
-            50% { transform: translateY(-8px); }
-            75% { transform: translateY(-4px); }
-            100% { transform: translateY(0); }
-        }
-
-        @keyframes heroSlide {
-            0%, 25% { opacity: 1; }
-            33%, 100% { opacity: 0; }
-        }
-
-        @keyframes headerGlow {
-            0%, 100% { opacity: 0.6; transform: translateX(0); }
-            50% { opacity: 1; transform: translateX(10%); }
-        }
-
-        .wave-top {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 80px;
-            margin-top: 0;
+            inset: 0;
             z-index: 1;
+            background: linear-gradient(90deg, rgba(11, 36, 25, 0.78) 0%, rgba(11, 36, 25, 0.45) 55%, rgba(11, 36, 25, 0.15) 100%);
         }
 
-        .wave-top svg {
-            height: 80px;
-        }
-
-        .hero-section {
-            position: relative;
-        }
-
-        .hero-section .container {
+        .hero-content {
             position: relative;
             z-index: 2;
-        }
-
-
-        /* --- Sections --- */
-        .section { padding: 100px 0; }
-
-        /* Features is Cream (as requested) */
-        #features {
-            background: linear-gradient(165deg, #0f1b1b 0%, #14312c 50%, #1a3d35 100%);
-            color: var(--cream-100);
-            position: relative;
-            overflow: hidden;
-        }
-
-        #features::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background:
-                radial-gradient(circle at 10% 20%, rgba(210, 180, 140, 0.08) 0%, transparent 40%),
-                radial-gradient(circle at 90% 80%, rgba(210, 180, 140, 0.05) 0%, transparent 35%);
-            pointer-events: none;
-        }
-
-        #features .section-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 20px;
-            margin-bottom: 50px;
-        }
-
-        #features h2 {
-            font-size: 2.2rem;
-            background: linear-gradient(135deg, var(--cream-100), var(--accent));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .feature-pill {
-            padding: 10px 22px;
-            border-radius: 999px;
-            background: linear-gradient(135deg, rgba(210, 180, 140, 0.15), rgba(210, 180, 140, 0.05));
-            border: 1px solid rgba(210, 180, 140, 0.4);
-            color: var(--accent);
-            font-size: 0.8rem;
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
-            font-weight: 600;
-            backdrop-filter: blur(10px);
-        }
-
-        .features-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 28px;
-        }
-
-        @media (max-width: 1024px) {
-            .features-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-        }
-
-        @media (max-width: 680px) {
-            .features-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .feature-card {
-            padding: 36px 32px;
-            border-radius: 24px;
-            background: linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
-            border: 1px solid rgba(210, 180, 140, 0.2);
-            backdrop-filter: blur(20px);
-            position: relative;
-            overflow: hidden;
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            min-height: 320px;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .feature-card::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 3px;
-            background: linear-gradient(90deg, transparent, var(--accent), transparent);
-            opacity: 0;
-            transition: opacity 0.4s ease;
-        }
-
-        .feature-card::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: radial-gradient(circle at 30% 0%, rgba(210, 180, 140, 0.1) 0%, transparent 50%);
-            pointer-events: none;
-        }
-
-        .feature-card:hover {
-            transform: translateY(-12px) scale(1.02);
-            border-color: rgba(210, 180, 140, 0.5);
-            box-shadow:
-                0 30px 70px rgba(0, 0, 0, 0.5),
-                0 0 50px rgba(210, 180, 140, 0.15);
-        }
-
-        .feature-card:hover::before {
-            opacity: 1;
-            animation: shimmer 1.5s ease infinite;
-        }
-
-        .feature-icon {
-            width: 60px;
-            height: 60px;
-            border-radius: 16px;
-            background: linear-gradient(135deg, rgba(210, 180, 140, 0.2), rgba(210, 180, 140, 0.05));
-            border: 1px solid rgba(210, 180, 140, 0.3);
-            display: grid;
-            place-items: center;
-            margin-bottom: 24px;
-            position: relative;
-            z-index: 1;
-            transition: all 0.4s ease;
-        }
-
-        .feature-card:hover .feature-icon {
-            transform: scale(1.1) rotate(5deg);
-            box-shadow: 0 10px 30px rgba(210, 180, 140, 0.3);
-        }
-
-        .feature-icon svg {
-            width: 28px;
-            height: 28px;
-            stroke: var(--accent);
-            stroke-width: 1.5;
-            fill: none;
-            transition: all 0.4s ease;
-        }
-
-        .feature-card:hover .feature-icon svg {
-            transform: scale(1.1);
-        }
-
-        .feature-card h3 {
-            font-size: 1.25rem;
-            margin-bottom: 12px;
-            color: var(--cream-100);
-            position: relative;
-            z-index: 1;
-        }
-
-        .feature-card p {
-            color: rgba(245, 245, 220, 0.7);
-            line-height: 1.7;
-            font-size: 0.95rem;
-            position: relative;
-            z-index: 1;
-            flex: 1;
-        }
-
-        .feature-tag {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            margin-top: auto;
-            padding: 8px 16px;
-            border-radius: 999px;
-            background: linear-gradient(135deg, rgba(210, 180, 140, 0.15), rgba(210, 180, 140, 0.05));
-            border: 1px solid rgba(210, 180, 140, 0.25);
-            font-size: 0.7rem;
-            color: var(--accent);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            font-weight: 600;
-            position: relative;
-            z-index: 1;
-            transition: all 0.3s ease;
-        }
-
-        .feature-card:hover .feature-tag {
-            background: linear-gradient(135deg, rgba(210, 180, 140, 0.25), rgba(210, 180, 140, 0.1));
-            border-color: rgba(210, 180, 140, 0.4);
-            transform: translateX(5px);
-        }
-
-        .feature-tag::before {
-            content: "";
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: var(--accent);
-            animation: pulse 2s ease-in-out infinite;
-        }
-
-        .grid-3 {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 30px; margin-top: 40px;
-        }
-
-        .card {
-            padding: 30px; border-radius: 20px;
-            background: rgba(255, 255, 255, 0.4);
-            border: 1px solid rgba(0, 0, 0, 0.05);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-
-        .card:hover {
-            transform: scale(1.05);
-            box-shadow: 0 18px 40px rgba(8, 18, 17, 0.2);
-        }
-
-        /* --- Buttons --- */
-        .btn {
-            padding: 12px 25px; border-radius: 30px;
-            text-decoration: none; font-weight: 600;
-            display: inline-block; cursor: pointer; border: none;
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .btn::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
-            transition: left 0.5s ease;
-        }
-
-        .btn:hover::before {
-            left: 100%;
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, var(--accent) 0%, #c9a86c 100%);
-            color: var(--green-900);
-            box-shadow: 0 4px 15px rgba(210, 180, 140, 0.3);
-        }
-
-        .btn-primary:hover { 
-            transform: translateY(-3px) scale(1.02);
-            box-shadow: 0 8px 25px rgba(210, 180, 140, 0.5);
-        }
-
-        .btn-outline {
-            border: 2px solid var(--accent);
-            color: var(--accent);
-            background: transparent;
-        }
-
-        .btn-outline:hover {
-            background: var(--accent);
-            color: var(--green-900);
-            transform: translateY(-2px);
-        }
-
-        /* Detail Panel Styling */
-        #detailsPanel {
-            margin-top: 40px; padding: 30px;
-            border-radius: 20px; background: rgba(202, 164, 110, 0.1);
-            border: 1px dashed var(--accent);
-        }
-
-        .hidden { display: none; }
-
-        /* --- Featured Listings --- */
-        .featured-section {
-            padding: 80px 0;
-            background: linear-gradient(160deg, rgba(15, 27, 27, 0.98), rgba(10, 20, 20, 0.95));
-            color: var(--cream-100);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .featured-section::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background-image: radial-gradient(circle at 10% 10%, rgba(210, 180, 140, 0.2), transparent 50%),
-                              radial-gradient(circle at 90% 80%, rgba(245, 245, 220, 0.08), transparent 60%);
-            pointer-events: none;
-        }
-
-        .featured-section h2 {
-            font-family: 'Playfair Display', Georgia, serif;
-            font-style: italic;
-            font-size: 3rem;
-            font-weight: 600;
-            color: var(--cream-100);
-            letter-spacing: -0.5px;
-            margin-bottom: 10px;
-        }
-
-        .featured-carousel {
-            position: relative;
-            margin-top: 30px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 20px;
-        }
-
-        .featured-track {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 24px;
-            width: 100%;
-            max-width: 1100px;
-            position: relative;
-            padding: 50px 0;
-            overflow: visible;
-        }
-
-        .featured-card {
-            flex: 0 0 280px;
-            transition: all 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
-            filter: blur(3px);
-            opacity: 0.5;
-            transform: scale(0.88) translateX(0);
-            pointer-events: none;
-            will-change: transform, opacity, filter;
-        }
-
-        .featured-card.active {
-            flex: 0 0 380px;
-            filter: blur(0);
-            opacity: 1;
-            transform: scale(1.12) translateX(0);
-            z-index: 10;
-            pointer-events: all;
-            box-shadow: 0 35px 70px rgba(8, 18, 17, 0.6);
-        }
-
-        .featured-card.adjacent {
-            filter: blur(2px);
-            opacity: 0.65;
-            transform: scale(0.92) translateX(0);
-        }
-
-        .featured-card.slide-left {
-            transform: scale(0.88) translateX(-30px);
-        }
-
-        .featured-card.slide-right {
-            transform: scale(0.88) translateX(30px);
-        }
-
-        .carousel-arrow {
-            position: absolute;
-            top: 50%;
-            transform: translateY(-50%);
-            width: 52px;
-            height: 52px;
-            border-radius: 50%;
-            background: rgba(210, 180, 140, 0.18);
-            border: 2px solid rgba(210, 180, 140, 0.5);
-            color: var(--cream-100);
-            font-size: 1.5rem;
-            display: grid;
-            place-items: center;
-            cursor: pointer;
-            z-index: 20;
-            backdrop-filter: blur(8px);
-            transition: all 0.3s ease;
-        }
-
-        .carousel-arrow:hover {
-            background: rgba(210, 180, 140, 0.35);
-            transform: translateY(-50%) scale(1.1);
-        }
-
-        .carousel-arrow:disabled,
-        .carousel-arrow.disabled {
-            opacity: 0.3;
-            cursor: not-allowed;
-            pointer-events: none;
-        }
-
-        .carousel-arrow:disabled:hover,
-        .carousel-arrow.disabled:hover {
-            background: rgba(210, 180, 140, 0.18);
-            transform: translateY(-50%);
-        }
-
-        .carousel-arrow.prev { left: 20px; }
-        .carousel-arrow.next { right: 20px; }
-
-        .carousel-dots {
-            display: flex;
-            gap: 10px;
-            justify-content: center;
-            margin-top: 24px;
-        }
-
-        .carousel-dot {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background: rgba(210, 180, 140, 0.3);
-            border: none;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .carousel-dot.active {
-            background: var(--accent);
-            transform: scale(1.3);
-        }
-
-        .featured-card {
-            border-radius: 22px;
-            overflow: hidden;
-            border: 1px solid rgba(210, 180, 140, 0.35);
-            background: rgba(15, 27, 27, 0.7);
-            backdrop-filter: blur(10px);
-        }
-
-        .featured-card img {
-            height: 200px;
-            width: 100%;
-            object-fit: cover;
-        }
-
-        .featured-body {
-            padding: 20px;
-            display: grid;
-            gap: 10px;
-            color: var(--cream-100);
-        }
-
-        .tag {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 0.8rem;
-            color: var(--cream-100);
-            background: rgba(210, 180, 140, 0.2);
-            padding: 4px 10px;
-            border-radius: 999px;
-        }
-
-        .price {
-            font-weight: 700;
-            color: var(--cream-100);
-        }
-
-        .btn-tan {
-            background: var(--accent);
-            color: var(--green-900);
-            border: none;
-        }
-
-        /* --- Testimonials --- */
-        .testimonials-section {
-            padding: 120px 0;
-            background: linear-gradient(165deg, #0f1b1b 0%, #162825 50%, #1a3d35 100%);
-            color: var(--cream-100);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .testimonials-section::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background:
-                radial-gradient(ellipse at 20% 0%, rgba(210, 180, 140, 0.12) 0%, transparent 50%),
-                radial-gradient(ellipse at 80% 100%, rgba(210, 180, 140, 0.08) 0%, transparent 45%);
-            pointer-events: none;
-        }
-
-        .testimonials-section .section-header {
-            text-align: center;
-            margin-bottom: 60px;
-        }
-
-        .testimonials-section h2 {
-            font-family: 'Playfair Display', Georgia, serif;
-            font-style: italic;
-            font-size: 3rem;
-            font-weight: 600;
-            background: linear-gradient(135deg, var(--cream-100), var(--accent));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            margin-bottom: 16px;
-            letter-spacing: -0.5px;
-        }
-
-        .testimonials-section .section-subtitle {
-            color: rgba(245, 245, 220, 0.6);
-            font-size: 1.1rem;
-            max-width: 500px;
-            margin: 0 auto;
-        }
-
-        .testimonial-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-            gap: 32px;
-        }
-
-        .testimonial-card {
-            padding: 36px;
-            border-radius: 28px;
-            background: linear-gradient(145deg, rgba(22, 40, 37, 0.95), rgba(15, 27, 27, 0.9));
-            border: 1px solid rgba(210, 180, 140, 0.15);
-            backdrop-filter: blur(24px);
-            box-shadow:
-                inset 0 1px 1px rgba(255, 255, 255, 0.05),
-                inset 0 -1px 1px rgba(0, 0, 0, 0.1),
-                0 20px 50px rgba(0, 0, 0, 0.3);
-            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-            position: relative;
-            overflow: hidden;
-            transform: rotate(-1deg);
-        }
-
-        .testimonial-card:nth-child(2) {
-            transform: rotate(1.5deg);
-        }
-
-        .testimonial-card:nth-child(3) {
-            transform: rotate(-0.5deg);
-        }
-
-        .testimonial-card::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background:
-                radial-gradient(circle at 0% 0%, rgba(26, 61, 53, 0.6) 0%, transparent 40%),
-                radial-gradient(circle at 100% 100%, rgba(22, 40, 37, 0.5) 0%, transparent 35%);
-            pointer-events: none;
-            border-radius: inherit;
-        }
-
-        .testimonial-card::after {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 2px;
-            background: linear-gradient(90deg, transparent, var(--accent), transparent);
-            opacity: 0;
-            transition: opacity 0.4s ease;
-        }
-
-        .testimonial-card:hover {
-            transform: translateY(-12px) rotate(0deg) scale(1.02);
-            border-color: rgba(210, 180, 140, 0.4);
-            box-shadow:
-                inset 0 1px 1px rgba(255, 255, 255, 0.1),
-                inset 0 -1px 1px rgba(0, 0, 0, 0.1),
-                0 35px 80px rgba(0, 0, 0, 0.45),
-                0 0 60px rgba(210, 180, 140, 0.1);
-        }
-
-        .testimonial-card:hover::after {
-            opacity: 1;
-            animation: shimmer 2s ease infinite;
-        }
-
-        .testimonial-header {
-            display: flex;
-            align-items: center;
-            gap: 18px;
-            margin-bottom: 24px;
-            position: relative;
-            z-index: 1;
-        }
-
-        .avatar {
-            width: 60px;
-            height: 60px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 3px solid rgba(210, 180, 140, 0.6);
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
-            transition: all 0.4s ease;
-            filter: none;
-        }
-
-        .testimonial-card:hover .avatar {
-            transform: scale(1.1);
-            border-color: var(--accent);
-            box-shadow: 0 10px 30px rgba(210, 180, 140, 0.35);
-        }
-
-        .testimonial-name {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-
-        .testimonial-name strong {
-            font-size: 1.15rem;
-            color: var(--cream-100);
-        }
-
-        .testimonial-name > div {
-            color: rgba(245, 245, 220, 0.5);
-            font-size: 0.9rem;
-        }
-
-        .testimonial-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: linear-gradient(135deg, var(--accent), #c9a870);
-            color: var(--green-900);
-            font-size: 0.7rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            padding: 5px 12px;
-            border-radius: 999px;
-            margin-top: 6px;
-            box-shadow: 0 4px 12px rgba(210, 180, 140, 0.4);
-            width: fit-content;
-        }
-
-        .testimonial-badge::before {
-            content: "★";
-            font-size: 0.75rem;
-        }
-
-        .quote {
-            font-family: "Georgia", "Times New Roman", serif;
-            color: rgba(245, 245, 220, 0.95);
-            font-size: 1.1rem;
-            line-height: 1.8;
-            position: relative;
-            z-index: 1;
-            padding-left: 20px;
-        }
-
-        .quote::before {
-            content: '"';
-            font-size: 4rem;
-            color: rgba(210, 180, 140, 0.2);
-            position: absolute;
-            top: -20px;
-            left: -5px;
-            font-family: Georgia, serif;
-            line-height: 1;
-        }
-
-        .testimonial-rating {
-            display: flex;
-            gap: 4px;
-            margin-top: 20px;
-            position: relative;
-            z-index: 1;
-        }
-
-        .testimonial-rating span {
-            color: var(--accent);
-            font-size: 1.1rem;
-        }
-
-        /* --- Cream Footer --- */
-        .footer-wave {
-            position: relative;
-            width: 100%;
-            line-height: 0;
-            margin-top: -1px;
-        }
-
-        .footer-wave svg {
-            width: 100%;
-            height: 120px;
-        }
-
-        .cream-footer {
-            background: linear-gradient(180deg, #efe7d8 0%, #f5f5dc 40%, #efe7d8 100%);
-            color: var(--text-dark);
-            padding: 80px 0 40px;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .cream-footer::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background-image:
-                radial-gradient(circle at 10% 20%, rgba(210, 180, 140, 0.15) 0%, transparent 40%),
-                radial-gradient(circle at 90% 80%, rgba(210, 180, 140, 0.1) 0%, transparent 35%),
-                url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%230f1b1b' fill-opacity='0.02'%3E%3Cpath d='M20 20c0-5.5-4.5-10-10-10s-10 4.5-10 10 4.5 10 10 10 10-4.5 10-10zm10 0c0-5.5-4.5-10-10-10s-10 4.5-10 10 4.5 10 10 10 10-4.5 10-10z'/%3E%3C/g%3E%3C/svg%3E");
-            pointer-events: none;
-        }
-
-        .footer-grid {
-            display: grid;
-            grid-template-columns: 1.5fr repeat(2, 1fr) 1.5fr;
-            gap: 40px;
-            position: relative;
-            z-index: 1;
-        }
-
-        @media (max-width: 900px) {
-            .footer-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-        }
-
-        @media (max-width: 600px) {
-            .footer-grid {
-                grid-template-columns: 1fr;
-                text-align: center;
-            }
-        }
-
-        .footer-brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 16px;
-        }
-
-        .footer-brand .brand-badge {
-            width: 45px;
-            height: 45px;
-            border-radius: 12px;
-            background: linear-gradient(135deg, var(--green-900), var(--green-800));
-            color: var(--accent);
-            display: grid;
-            place-items: center;
-            font-weight: 700;
-            font-size: 1.3rem;
-            box-shadow: 0 4px 15px rgba(15, 27, 27, 0.3);
-        }
-
-        .footer-brand span {
-            font-size: 1.4rem;
-            font-weight: 700;
-            color: var(--green-900);
-        }
-
-        .footer-description {
-            color: rgba(15, 27, 27, 0.7);
-            font-size: 0.95rem;
-            line-height: 1.7;
-            max-width: 280px;
-        }
-
-        .footer-column h4 {
-            font-size: 0.85rem;
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
-            color: var(--green-900);
-            margin-bottom: 20px;
-            font-weight: 700;
-        }
-
-        .footer-column a {
-            display: block;
-            color: rgba(15, 27, 27, 0.7);
-            text-decoration: none;
-            padding: 8px 0;
-            font-size: 0.95rem;
-            transition: all 0.3s ease;
-            position: relative;
-        }
-
-        .footer-column a:hover {
-            color: var(--green-900);
-            padding-left: 8px;
-        }
-
-        .footer-column a::before {
-            content: "";
-            position: absolute;
-            left: -12px;
-            top: 50%;
-            transform: translateY(-50%);
-            width: 4px;
-            height: 4px;
-            border-radius: 50%;
-            background: var(--accent);
-            opacity: 0;
-            transition: opacity 0.3s ease;
-        }
-
-        .footer-column a:hover::before {
-            opacity: 1;
-        }
-
-        .footer-subscribe h4 {
-            font-size: 0.85rem;
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
-            color: var(--green-900);
-            margin-bottom: 12px;
-            font-weight: 700;
-        }
-
-        .footer-subscribe p {
-            color: rgba(15, 27, 27, 0.6);
-            font-size: 0.9rem;
-            margin-bottom: 16px;
-        }
-
-        .subscribe-form {
-            display: flex;
-            gap: 10px;
-        }
-
-        .subscribe-form input {
-            flex: 1;
-            padding: 14px 18px;
-            border-radius: 999px;
-            border: 1px solid rgba(15, 27, 27, 0.15);
-            background: rgba(255, 255, 255, 0.7);
-            color: var(--text-dark);
-            font-size: 0.95rem;
-            backdrop-filter: blur(10px);
-            transition: all 0.3s ease;
-        }
-
-        .subscribe-form input:focus {
-            outline: none;
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3px rgba(210, 180, 140, 0.2);
-        }
-
-        .subscribe-form input::placeholder {
-            color: rgba(15, 27, 27, 0.4);
-        }
-
-        .subscribe-btn {
-            padding: 14px 28px;
-            border-radius: 999px;
-            background: linear-gradient(135deg, var(--green-900), var(--green-800));
-            color: var(--cream-100);
-            border: none;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(15, 27, 27, 0.3);
-        }
-
-        .subscribe-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(15, 27, 27, 0.4);
-        }
-
-        .footer-bottom {
-            margin-top: 60px;
-            padding-top: 30px;
-            border-top: 1px solid rgba(15, 27, 27, 0.1);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 20px;
-            position: relative;
-            z-index: 1;
-        }
-
-        .footer-bottom p {
-            color: rgba(15, 27, 27, 0.5);
-            font-size: 0.9rem;
-        }
-
-        .footer-socials {
-            display: flex;
-            gap: 12px;
-        }
-
-        .footer-social {
-            width: 42px;
-            height: 42px;
-            border-radius: 50%;
-            background: rgba(15, 27, 27, 0.08);
-            border: 1px solid rgba(15, 27, 27, 0.1);
-            display: grid;
-            place-items: center;
-            color: var(--green-900);
-            text-decoration: none;
-            transition: all 0.3s ease;
-        }
-
-        .footer-social:hover {
-            background: var(--green-900);
-            color: var(--cream-100);
-            transform: translateY(-3px);
-        }
-
-        .footer-social svg {
-            width: 18px;
-            height: 18px;
-            fill: currentColor;
-        }
-
-        /* --- Footer --- */
-        footer {
-            background: var(--green-900);
-            color: var(--cream-100);
-            padding: 60px 0;
-        }
-
-        .footer-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 24px;
-        }
-
-        .footer-grid a {
-            color: var(--cream-200);
-            text-decoration: none;
-            display: block;
-            margin: 6px 0;
-        }
-
-        .footer-input {
-            display: flex;
-            gap: 10px;
-            margin-top: 12px;
-        }
-
-        .footer-input input {
-            flex: 1;
-            padding: 10px 12px;
-            border-radius: 999px;
-            border: 1px solid rgba(210, 180, 140, 0.35);
-            background: rgba(255, 255, 255, 0.08);
-            color: var(--cream-100);
-        }
-
-        /* --- Footer Wave & Cream Footer --- */
-        .footer-wave {
-            position: relative;
-            height: 72px;
-            background: transparent;
-            margin-top: -1px;
-            overflow: hidden;
-        }
-
-        .footer-wave svg {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            height: 72px;
-        }
-
-        .cream-footer {
-            background: linear-gradient(180deg, #efe7d8 0%, #f5f0e6 100%);
-            color: var(--green-900);
-            padding: 56px 0 24px;
-            position: relative;
-        }
-
-        .cream-footer::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%230f1b1b' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-            pointer-events: none;
-        }
-
-        .footer-grid {
-            position: relative;
-            z-index: 1;
-        }
-
-        .footer-about {
-            max-width: 280px;
-        }
-
-        .footer-brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font-size: 1.6rem;
-            font-weight: 700;
-            color: var(--green-900);
-            margin-bottom: 18px;
-        }
-
-        .footer-brand .brand-badge {
-            width: 42px;
-            height: 42px;
-            border-radius: 12px;
-            background: linear-gradient(135deg, var(--tan) 0%, #b8996c 100%);
-            display: grid;
-            place-items: center;
-            font-size: 1.2rem;
-            font-weight: 700;
-            color: var(--green-900);
-        }
-
-        .footer-description {
-            color: #4a5d5d;
-            font-size: 0.95rem;
-            line-height: 1.7;
-        }
-
-        .footer-column h4 {
-            font-size: 1.1rem;
-            font-weight: 700;
-            color: var(--green-900);
-            margin-bottom: 18px;
-            position: relative;
-        }
-
-        .footer-column h4::after {
-            content: '';
-            position: absolute;
-            bottom: -6px;
-            left: 0;
-            width: 30px;
-            height: 2px;
-            background: var(--tan);
-            border-radius: 2px;
-        }
-
-        .cream-footer .footer-column a {
-            color: #3d5050;
-            font-size: 0.95rem;
-            transition: all 0.3s ease;
-            padding: 6px 0;
-            display: inline-block;
-        }
-
-        .cream-footer .footer-column a:hover {
-            color: var(--green-900);
-            transform: translateX(5px);
-        }
-
-        .footer-subscribe {
-            max-width: 300px;
-        }
-
-        .footer-subscribe h4 {
-            font-size: 1.1rem;
-            font-weight: 700;
-            color: var(--green-900);
-            margin-bottom: 12px;
-        }
-
-        .footer-subscribe p {
-            color: #4a5d5d;
-            font-size: 0.9rem;
-            margin-bottom: 18px;
+            max-width: 620px;
+            padding: 56px 52px;
+            color: #ffffff;
+        }
+
+        .hero-content h1 {
+            font-size: clamp(2rem, 3.8vw, 3.05rem);
+            font-weight: 800;
+            line-height: 1.15;
+            letter-spacing: -0.025em;
+            margin-bottom: 14px;
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+        }
+
+        .hero-content p {
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.9);
+            max-width: 490px;
+            margin-bottom: 28px;
             line-height: 1.6;
         }
 
-        .subscribe-form {
+        .hero-ctas {
             display: flex;
-            gap: 10px;
-        }
-
-        .subscribe-form input {
-            flex: 1;
-            padding: 14px 18px;
-            border-radius: 999px;
-            border: 2px solid rgba(15, 27, 27, 0.1);
-            background: rgba(255, 255, 255, 0.7);
-            color: var(--green-900);
-            font-size: 0.95rem;
-            transition: all 0.3s ease;
-        }
-
-        .subscribe-form input:focus {
-            outline: none;
-            border-color: var(--tan);
-            background: #fff;
-        }
-
-        .subscribe-form input::placeholder {
-            color: #7a8a8a;
-        }
-
-        .subscribe-btn {
-            padding: 14px 28px;
-            border-radius: 999px;
-            background: linear-gradient(135deg, var(--green-900) 0%, #1a3030 100%);
-            border: none;
-            color: var(--cream-100);
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .subscribe-btn:hover {
-            transform: scale(1.05);
-            box-shadow: 0 8px 25px rgba(15, 27, 27, 0.3);
-        }
-
-        .footer-bottom {
-            position: relative;
-            z-index: 1;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding-top: 24px;
-            margin-top: 32px;
-            border-top: 1px solid rgba(15, 27, 27, 0.1);
-        }
-
-        .footer-bottom p {
-            color: #5a6d6d;
-            font-size: 0.9rem;
-        }
-
-        .footer-socials {
-            display: flex;
-            gap: 12px;
-        }
-
-        .cream-footer .footer-social {
-            width: 42px;
-            height: 42px;
-            border-radius: 50%;
-            background: rgba(15, 27, 27, 0.05);
-            border: 1px solid rgba(15, 27, 27, 0.1);
-            display: grid;
-            place-items: center;
-            transition: all 0.3s ease;
-        }
-
-        .cream-footer .footer-social:hover {
-            background: var(--green-900);
-            border-color: var(--green-900);
-            transform: translateY(-3px);
-        }
-
-        .cream-footer .footer-social svg {
-            width: 18px;
-            height: 18px;
-            fill: none;
-            stroke: var(--green-900);
-            stroke-width: 2;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-            transition: stroke 0.3s ease;
-        }
-
-        .cream-footer .footer-social:hover svg {
-            stroke: var(--cream-100);
-        }
-
-        /* Auth Modal Styles */
-        .auth-modal-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(12, 26, 27, 0.85);
-            backdrop-filter: blur(8px);
-            z-index: 9999;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            opacity: 0;
-            visibility: hidden;
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            padding: 20px;
-        }
-
-        .auth-modal-overlay.active {
-            opacity: 1;
-            visibility: visible;
-        }
-
-        .auth-modal {
-            width: 100%;
-            max-width: 950px;
-            height: 580px;
-            display: flex;
-            border-radius: 28px;
-            overflow: hidden;
-            position: relative;
-            transform: translateY(30px) scale(0.95);
-            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.5);
-        }
-
-        .auth-modal-overlay.active .auth-modal {
-            transform: translateY(0) scale(1);
-        }
-
-        /* Panels Container */
-        .auth-panels-container {
-            position: absolute;
-            inset: 0;
-            display: flex;
-        }
-
-        /* Left Panel - Info/Branding */
-        .auth-modal-info {
-            width: 50%;
-            position: absolute;
-            top: 0;
-            left: 0;
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            padding: 45px;
-            background: 
-                linear-gradient(135deg, rgba(12, 26, 27, 0.88) 0%, rgba(20, 49, 44, 0.8) 100%),
-                url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=80');
-            background-size: cover;
-            background-position: center;
-            color: var(--cream-100);
-            transition: all 0.7s cubic-bezier(0.68, -0.15, 0.32, 1.15);
-            z-index: 10;
-        }
-
-        .auth-modal-info::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            backdrop-filter: blur(6px);
-            z-index: 0;
-        }
-
-        .auth-modal-info::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: radial-gradient(circle at 30% 70%, rgba(202, 164, 110, 0.15) 0%, transparent 50%);
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        .auth-modal-info > * {
-            position: relative;
-            z-index: 1;
-        }
-
-        /* Signup mode - info panel slides to right */
-        .auth-modal.signup-mode .auth-modal-info {
-            left: 50%;
-        }
-
-        .auth-modal-info .brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font-weight: 700;
-            font-size: 1.2rem;
-            letter-spacing: 0.5px;
-            margin-bottom: 30px;
-            opacity: 1;
-            transform: translateX(0);
-            transition: all 0.5s ease 0.2s;
-        }
-
-        .auth-modal-info .brand-badge {
-            width: 45px;
-            height: 45px;
-            border-radius: 12px;
-            background: linear-gradient(135deg, #caa46e, #e3c18a);
-            color: var(--green-900);
-            display: grid;
-            place-items: center;
-            font-weight: 900;
-            font-size: 1.2rem;
-            box-shadow: 0 6px 20px rgba(202, 164, 110, 0.3);
-        }
-
-        .auth-modal-info h2 {
-            font-family: 'Playfair Display', Georgia, serif;
-            font-style: italic;
-            font-size: 2.1rem;
-            font-weight: 600;
-            line-height: 1.25;
-            margin-bottom: 16px;
-            opacity: 1;
-            transform: translateX(0);
-            transition: all 0.5s ease 0.25s;
-        }
-
-        .auth-modal-info .tagline {
-            color: rgba(247, 242, 233, 0.8);
-            font-size: 0.95rem;
-            line-height: 1.7;
-            margin-bottom: 30px;
-            max-width: 320px;
-            opacity: 1;
-            transform: translateX(0);
-            transition: all 0.5s ease 0.3s;
-        }
-
-        .auth-features-list {
-            display: flex;
-            flex-direction: column;
+            flex-wrap: wrap;
             gap: 14px;
-            opacity: 1;
-            transform: translateX(0);
-            transition: all 0.5s ease 0.35s;
-        }
-
-        .auth-feature-item {
-            display: flex;
             align-items: center;
-            gap: 12px;
-            color: rgba(247, 242, 233, 0.9);
-            font-size: 0.9rem;
         }
 
-        .auth-feature-item svg {
-            width: 20px;
-            height: 20px;
-            stroke: #caa46e;
-            fill: none;
-            stroke-width: 2;
-            flex-shrink: 0;
+        .btn-pill-white {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #ffffff;
+            color: var(--text-primary);
+            font-size: 0.92rem;
+            font-weight: 600;
+            padding: 12px 22px;
+            border-radius: 999px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+            transition: transform 0.2s ease, background 0.2s ease;
         }
 
-        /* Info content variations */
-        .auth-info-login,
-        .auth-info-signup {
+        .btn-pill-white:hover {
+            transform: translateY(-2px);
+            background: #f3f4f6;
+        }
+
+        .btn-pill-outline {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(19, 78, 53, 0.45);
+            backdrop-filter: blur(6px);
+            color: #ffffff;
+            border: 1.5px solid rgba(255, 255, 255, 0.85);
+            font-size: 0.92rem;
+            font-weight: 600;
+            padding: 11px 22px;
+            border-radius: 999px;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .btn-pill-outline:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.16);
+        }
+
+        .hero-dots {
             position: absolute;
-            inset: 0;
-            padding: 45px;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 3;
             display: flex;
-            flex-direction: column;
-            justify-content: center;
-            transition: all 0.5s ease;
-            z-index: 1;
+            gap: 8px;
         }
 
-        .auth-info-login {
-            opacity: 1;
-            transform: translateX(0);
+        .hero-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.45);
+            border: none;
+            cursor: pointer;
+            transition: width 0.25s ease, background 0.25s ease;
         }
 
-        .auth-info-signup {
-            opacity: 0;
-            transform: translateX(30px);
+        .hero-dot.active {
+            width: 22px;
+            background: #ffffff;
         }
 
-        .auth-modal.signup-mode .auth-info-login {
-            opacity: 0;
-            transform: translateX(-30px);
+        /* === OPPORTUNITY / FEATURES SECTION (Matches Screenshot 1) === */
+        .opportunity-section {
+            background: var(--surface);
+            padding: 44px 0 56px;
+            border-bottom: 1px solid var(--border);
         }
 
-        .auth-modal.signup-mode .auth-info-signup {
-            opacity: 1;
-            transform: translateX(0);
+        .section-title-center {
+            text-align: center;
+            margin-bottom: 32px;
         }
 
-        /* Forms Container */
-        .auth-forms-container {
-            position: absolute;
-            top: 0;
-            width: 100%;
-            height: 100%;
-            display: flex;
+        .section-title-center h2 {
+            font-size: clamp(1.5rem, 2.5vw, 2rem);
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
         }
 
-        /* Right Panel - Form */
-        .auth-modal-form {
-            width: 50%;
-            position: absolute;
-            top: 0;
-            right: 0;
-            height: 100%;
-            background: linear-gradient(180deg, #f7f2e9 0%, #efe7d8 100%);
-            padding: 45px 40px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            transition: all 0.7s cubic-bezier(0.68, -0.15, 0.32, 1.15);
-            overflow-y: auto;
+        .section-title-center p {
+            margin-top: 8px;
+            color: var(--text-muted);
+            font-size: 0.95rem;
         }
 
-        /* Signup mode - form panel slides to left */
-        .auth-modal.signup-mode .auth-modal-form {
-            right: 50%;
+        .opportunity-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
         }
 
-        .auth-modal-close {
-            position: absolute;
-            top: 18px;
-            right: 18px;
+        .opportunity-card {
+            background: var(--bg-page);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .opportunity-card:hover {
+            transform: translateY(-3px);
+            background: var(--surface);
+            border-color: #b7dcc6;
+            box-shadow: var(--shadow-md);
+        }
+
+        .opportunity-icon {
             width: 38px;
             height: 38px;
-            border-radius: 50%;
-            border: none;
-            background: rgba(15, 27, 27, 0.08);
-            color: var(--green-900);
-            cursor: pointer;
-            display: grid;
-            place-items: center;
-            transition: all 0.3s ease;
-            z-index: 20;
+            border-radius: 10px;
+            background: var(--emerald-100);
+            color: var(--emerald-800);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 14px;
         }
 
-        .auth-modal-close:hover {
-            background: var(--green-900);
-            color: var(--cream-100);
-            transform: rotate(90deg);
-        }
-
-        .auth-modal-close svg {
-            width: 18px;
-            height: 18px;
+        .opportunity-icon svg {
+            width: 20px;
+            height: 20px;
             stroke: currentColor;
             fill: none;
             stroke-width: 2;
         }
 
-        /* Form variations */
-        .auth-form-login,
-        .auth-form-signup {
-            transition: all 0.5s ease;
-        }
-
-        .auth-form-login {
-            opacity: 1;
-            transform: translateX(0);
-        }
-
-        .auth-form-signup {
-            position: absolute;
-            inset: 0;
-            padding: 70px 40px 45px 40px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            opacity: 0;
-            transform: translateX(-30px);
-            pointer-events: none;
-        }
-
-        .auth-modal.signup-mode .auth-form-login {
-            opacity: 0;
-            transform: translateX(30px);
-            pointer-events: none;
-        }
-
-        .auth-modal.signup-mode .auth-form-signup {
-            opacity: 1;
-            transform: translateX(0);
-            pointer-events: auto;
-        }
-
-        .auth-modal-header {
-            margin-bottom: 28px;
-        }
-
-        .auth-modal-header h2 {
-            font-family: 'Playfair Display', Georgia, serif;
-            font-size: 1.9rem;
+        .opportunity-card h3 {
+            font-size: 1rem;
             font-weight: 700;
-            color: var(--green-900);
+            color: var(--text-primary);
             margin-bottom: 6px;
         }
 
-        .auth-modal-header p {
-            color: #5a6d6d;
-            font-size: 0.92rem;
+        .opportunity-card p {
+            font-size: 0.86rem;
+            color: var(--text-secondary);
+            line-height: 1.55;
         }
 
-        .auth-form-group {
-            margin-bottom: 18px;
+        /* === SPLIT MARKETPLACE & MAP VIEW (Matches Screenshot 3) === */
+        .marketplace-section {
+            padding: 52px 0;
         }
 
-        .auth-form-group label {
-            display: block;
-            font-size: 0.82rem;
-            font-weight: 600;
-            color: var(--green-900);
-            margin-bottom: 7px;
-        }
-
-        .auth-form-group input {
-            width: 100%;
-            padding: 13px 16px;
-            border-radius: 10px;
-            border: 2px solid rgba(15, 27, 27, 0.1);
-            background: #fff;
-            color: var(--green-900);
-            font-size: 0.95rem;
-            transition: all 0.3s ease;
-        }
-
-        .auth-form-group input:focus {
-            outline: none;
-            border-color: #caa46e;
-            box-shadow: 0 0 0 4px rgba(202, 164, 110, 0.15);
-        }
-
-        .auth-form-group input::placeholder {
-            color: #9aa5a5;
-        }
-
-        .auth-form-options {
+        .marketplace-header {
             display: flex;
+            align-items: flex-end;
             justify-content: space-between;
-            align-items: center;
-            margin-bottom: 22px;
-            font-size: 0.82rem;
-        } 
+            gap: 16px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
 
-        .auth-remember {
+        .marketplace-header h2 {
+            font-size: 1.65rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .marketplace-header p {
+            color: var(--text-muted);
+            font-size: 0.92rem;
+            margin-top: 4px;
+        }
+
+        .split-marketplace {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+            height: 620px;
+        }
+
+        .split-sidebar {
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--border);
+            background: var(--surface);
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .split-search-box {
+            padding: 14px 16px 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .search-input-wrap {
             display: flex;
             align-items: center;
             gap: 8px;
-            color: #5a6d6d;
-            cursor: pointer;
+            background: #f3f4f6;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            padding: 9px 12px;
+            transition: border-color 0.2s ease, background 0.2s ease;
         }
 
-        .auth-remember input[type="checkbox"] {
+        .search-input-wrap:focus-within {
+            background: #ffffff;
+            border-color: var(--emerald-700);
+        }
+
+        .search-input-wrap svg {
             width: 16px;
             height: 16px;
-            accent-color: #caa46e;
+            color: var(--text-muted);
+            flex-shrink: 0;
         }
 
-        .auth-forgot {
-            color: #caa46e;
-            font-weight: 500;
-            transition: color 0.3s ease;
-            text-decoration: none;
-        }
-
-        .auth-forgot:hover {
-            color: #b8956a;
-        }
-
-        .auth-btn {
-            width: 100%;
-            padding: 14px 22px;
-            border-radius: 10px;
-            font-weight: 600;
-            font-size: 0.95rem;
+        .search-input-wrap input {
             border: none;
+            background: transparent;
+            outline: none;
+            width: 100%;
+            font-size: 0.88rem;
+            color: var(--text-primary);
+        }
+
+        .filter-chips-row {
+            display: flex;
+            gap: 6px;
+            padding: 10px 16px;
+            overflow-x: auto;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .filter-chip {
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-secondary);
             cursor: pointer;
-            transition: all 0.4s ease;
-            position: relative;
+            white-space: nowrap;
+            transition: all 0.15s ease;
+        }
+
+        .filter-chip.active,
+        .filter-chip:hover {
+            background: var(--emerald-800);
+            color: #ffffff;
+            border-color: var(--emerald-800);
+        }
+
+        .split-cards-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .split-card {
+            border: 1px solid var(--border);
+            border-radius: 12px;
             overflow: hidden;
-            background: linear-gradient(135deg, var(--green-900) 0%, #1a3030 100%);
-            color: var(--cream-100);
+            background: var(--surface);
+            cursor: pointer;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            flex-shrink: 0;
         }
 
-        .auth-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 25px rgba(15, 27, 27, 0.3);
+        .split-card:hover,
+        .split-card.active {
+            border-color: var(--emerald-700);
+            box-shadow: 0 4px 14px rgba(22, 91, 62, 0.12);
         }
 
-        .auth-btn::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
+        .split-card-img-wrap {
+            position: relative;
+            height: 132px;
+            background: #e5e7eb;
+        }
+
+        .split-card-img-wrap img {
             width: 100%;
             height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
-            transition: left 0.5s ease;
+            object-fit: cover;
         }
 
-        .auth-btn:hover::before {
-            left: 100%;
+        .split-card-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: #fef08a;
+            color: #854d0e;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
         }
 
-        .auth-divider {
+        .split-card-body {
+            padding: 12px 14px;
+        }
+
+        .split-card-title {
+            font-size: 0.94rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .split-card-meta {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .split-card-footer {
             display: flex;
             align-items: center;
-            gap: 14px;
-            margin: 20px 0;
-            color: #9aa5a5;
-            font-size: 0.82rem;
+            justify-content: space-between;
+            gap: 8px;
         }
 
-        .auth-divider::before,
-        .auth-divider::after {
-            content: '';
-            flex: 1;
-            height: 1px;
-            background: rgba(15, 27, 27, 0.1);
+        .split-card-price {
+            font-size: 0.98rem;
+            font-weight: 800;
+            color: var(--text-primary);
         }
 
-        .auth-social {
-            display: flex;
-            gap: 10px;
-        }
-
-        .auth-social-btn {
-            flex: 1;
-            padding: 11px;
-            border-radius: 10px;
-            border: 2px solid rgba(15, 27, 27, 0.1);
-            background: #fff;
+        .btn-card-action {
+            background: var(--emerald-800);
+            color: #ffffff;
+            border: none;
+            border-radius: 7px;
+            padding: 6px 12px;
+            font-size: 0.78rem;
+            font-weight: 600;
             cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        .btn-card-action:hover {
+            background: var(--emerald-900);
+        }
+
+        .split-map-panel {
+            position: relative;
+            height: 100%;
+            background: #dce8e0;
+        }
+
+        #landingListingsMap {
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .map-layer-toggle {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            z-index: 400;
+            display: flex;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.94);
+            padding: 5px;
+            border-radius: 10px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border);
+        }
+
+        .map-layer-btn {
+            border: none;
+            background: transparent;
+            padding: 6px 11px;
+            border-radius: 7px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+
+        .map-layer-btn.active {
+            background: var(--emerald-800);
+            color: #ffffff;
+        }
+
+        /* Custom pulsing map pin */
+        .landly-map-pin {
+            position: relative;
+            width: 30px;
+            height: 30px;
+        }
+
+        .landly-map-pin-core {
+            width: 24px;
+            height: 24px;
+            border-radius: 50% 50% 50% 0;
+            background: var(--emerald-700);
+            border: 3px solid #ffffff;
+            transform: rotate(-45deg);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+            position: relative;
+            z-index: 2;
+        }
+
+        .landly-map-pin.is-active .landly-map-pin-core {
+            background: #16a34a;
+            transform: rotate(-45deg) scale(1.15);
+        }
+
+        .landly-map-pin.is-active::after {
+            content: "";
+            position: absolute;
+            top: 14px;
+            left: 12px;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 2px solid rgba(22, 163, 74, 0.55);
+            background: rgba(22, 163, 74, 0.18);
+            transform: translate(-50%, -50%);
+            animation: pinPulse 1.8s infinite ease-out;
+        }
+
+        @keyframes pinPulse {
+            0% { transform: translate(-50%, -50%) scale(0.6); opacity: 0.9; }
+            100% { transform: translate(-50%, -50%) scale(1.8); opacity: 0; }
+        }
+
+        /* === FOOTER === */
+        .site-footer {
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            padding: 48px 0 28px;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr 1fr 1.2fr;
+            gap: 32px;
+            padding-bottom: 32px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .footer-desc {
+            margin-top: 12px;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            max-width: 300px;
+        }
+
+        .footer-col h4 {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+        }
+
+        .footer-col a {
+            display: block;
+            font-size: 0.86rem;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            transition: color 0.15s ease;
+        }
+
+        .footer-col a:hover {
+            color: var(--emerald-800);
+        }
+
+        .footer-bottom {
+            padding-top: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        /* === FLOATING LANDLYBOT LAUNCHER & PREVIEW (Matches Screenshots 1 & 4) === */
+        .bot-fab {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 900;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--emerald-800);
+            color: #ffffff;
+            border: 3px solid #ffffff;
+            box-shadow: var(--shadow-lg);
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
-            font-size: 0.85rem;
-            font-weight: 500;
-            color: var(--green-900);
-            transition: all 0.3s ease;
-        }
-
-        .auth-social-btn:hover {
-            border-color: #caa46e;
-            background: rgba(202, 164, 110, 0.05);
-            transform: translateY(-2px);
-        }
-
-        .auth-social-btn svg {
-            width: 18px;
-            height: 18px;
-        }
-
-        .auth-switch {
-            text-align: center;
-            margin-top: 22px;
-            color: #5a6d6d;
-            font-size: 0.88rem;
-        }
-
-        .auth-switch a {
-            color: #caa46e;
-            font-weight: 600;
             cursor: pointer;
-            transition: color 0.3s ease;
-            text-decoration: none;
+            transition: transform 0.2s ease, background 0.2s ease;
         }
 
-        .auth-switch a:hover {
-            color: #b8956a;
+        .bot-fab:hover {
+            transform: scale(1.06);
+            background: var(--emerald-900);
         }
 
-        @media (max-width: 800px) {
-            .auth-modal {
-                flex-direction: column;
+        .bot-fab-badge {
+            position: absolute;
+            top: -3px;
+            right: -3px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #ef4444;
+            color: #ffffff;
+            font-size: 0.72rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #ffffff;
+        }
+
+        .bot-popup {
+            position: fixed;
+            bottom: 92px;
+            right: 24px;
+            z-index: 900;
+            width: 340px;
+            background: var(--surface);
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border);
+            display: none;
+            flex-direction: column;
+        }
+
+        .bot-popup.open {
+            display: flex;
+        }
+
+        .bot-popup-header {
+            background: var(--emerald-900);
+            color: #ffffff;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .bot-popup-identity {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .bot-avatar {
+            position: relative;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.16);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+
+        .bot-online-dot {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #22c55e;
+            border: 2px solid var(--emerald-900);
+        }
+
+        .bot-popup-identity strong {
+            display: block;
+            font-size: 0.94rem;
+            line-height: 1.2;
+        }
+
+        .bot-popup-identity span {
+            font-size: 0.74rem;
+            color: rgba(255, 255, 255, 0.78);
+        }
+
+        .bot-close-btn {
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            font-size: 1.2rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .bot-popup-body {
+            background: #f5f7f6;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 290px;
+            overflow-y: auto;
+        }
+
+        .bot-msg {
+            max-width: 85%;
+            padding: 10px 13px;
+            border-radius: 14px;
+            font-size: 0.85rem;
+            line-height: 1.45;
+        }
+
+        .bot-msg.assistant {
+            background: #ffffff;
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+
+        .bot-msg.user {
+            background: var(--emerald-700);
+            color: #ffffff;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        .bot-popup-footer {
+            padding: 10px 12px;
+            background: #ffffff;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .bot-popup-footer a {
+            flex: 1;
+            text-align: center;
+        }
+
+        /* === LANDING AUTH POPUP MODAL === */
+        .landing-auth-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1200;
+            background: rgba(11, 28, 20, 0.72);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .landing-auth-overlay.open {
+            display: flex;
+        }
+
+        .landing-auth-card {
+            position: relative;
+            width: min(980px, 100%);
+            min-height: 580px;
+            max-height: 92vh;
+            border-radius: 22px;
+            overflow: hidden;
+            background: #ffffff;
+            display: grid;
+            grid-template-columns: 1fr 1.15fr;
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45);
+        }
+
+        .landing-auth-left {
+            background:
+                linear-gradient(135deg, rgba(19, 78, 53, 0.94) 0%, rgba(24, 106, 72, 0.88) 100%),
+                url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=80') center/cover no-repeat;
+            color: #ffffff;
+            padding: 38px 36px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .landing-auth-left h2 {
+            font-size: 1.85rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 12px;
+        }
+
+        .landing-auth-left p {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.88);
+            margin-bottom: 20px;
+            line-height: 1.55;
+        }
+
+        .landing-auth-checks {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            font-size: 0.86rem;
+        }
+
+        .landing-auth-check {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            color: rgba(255, 255, 255, 0.94);
+        }
+
+        .landing-auth-right {
+            padding: 32px 36px;
+            overflow-y: auto;
+            max-height: 92vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .landing-auth-right h3 {
+            font-size: 1.55rem;
+            font-weight: 800;
+            color: #111827;
+            margin-bottom: 4px;
+        }
+
+        .landing-auth-sub {
+            font-size: 0.88rem;
+            color: #6b7280;
+            margin-bottom: 18px;
+        }
+
+        .landing-auth-field {
+            margin-bottom: 12px;
+        }
+
+        .landing-auth-field label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 5px;
+        }
+
+        .landing-auth-field input {
+            width: 100%;
+            padding: 10px 13px;
+            border-radius: 10px;
+            border: 1px solid #d1d5db;
+            background: #f9fafb;
+            color: #111827;
+            font-size: 0.88rem;
+            outline: none;
+        }
+
+        .landing-auth-field input:focus {
+            background: #ffffff;
+            border-color: #186a48;
+            box-shadow: 0 0 0 3px rgba(24, 106, 72, 0.14);
+        }
+
+        .landing-auth-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .landing-auth-pills {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            padding: 4px;
+            background: #f3f4f6;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            margin-bottom: 14px;
+        }
+
+        .landing-auth-pill {
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: none;
+            background: transparent;
+            color: #374151;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .landing-auth-pill.active {
+            background: #186a48;
+            color: #ffffff;
+        }
+
+        .landing-auth-alert {
+            display: none;
+            padding: 9px 12px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            margin-bottom: 12px;
+        }
+
+        .landing-auth-alert.error {
+            display: block;
+            background: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+        }
+
+        .landing-auth-alert.success {
+            display: block;
+            background: #ecfdf5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+
+        .landing-auth-switch {
+            margin-top: 14px;
+            text-align: center;
+            font-size: 0.84rem;
+            color: #6b7280;
+        }
+
+        .landing-auth-switch button {
+            background: none;
+            border: none;
+            color: #186a48;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        @media (max-width: 780px) {
+            .landing-auth-card {
+                grid-template-columns: 1fr;
+            }
+            .landing-auth-left {
+                display: none;
+            }
+        }
+
+        .landing-auth-close {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            z-index: 10;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid #e5e7eb;
+            background: #ffffff;
+            color: #111827;
+            font-size: 1.25rem;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+        }
+
+        .landing-auth-close:hover {
+            background: #f3f4f6;
+        }
+
+        /* === RESPONSIVE === */
+        @media (max-width: 980px) {
+            .opportunity-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .split-marketplace {
+                grid-template-columns: 1fr;
                 height: auto;
-                max-height: 95vh;
             }
-
-            .auth-modal-info,
-            .auth-modal-form {
-                position: relative;
-                width: 100%;
-                left: 0 !important;
-                right: 0 !important;
+            .split-sidebar {
+                max-height: 380px;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
             }
-
-            .auth-modal-info {
-                min-height: 200px;
-                height: auto;
+            .split-map-panel {
+                height: 360px;
             }
-
-            .auth-modal-form {
-                height: auto;
-            }
-
-            .auth-info-login,
-            .auth-info-signup,
-            .auth-form-signup {
-                position: relative;
-                padding: 35px 30px;
-            }
-
-            .auth-modal-info h2 {
-                font-size: 1.7rem;
-            }
-
-            .auth-features-list {
-                display: none;
-            }
-
-            .auth-modal-form {
-                padding: 35px 30px;
-            }
-
-            /* Mobile: show/hide instead of slide */
-            .auth-info-signup,
-            .auth-form-signup {
-                display: none;
-            }
-
-            .auth-modal.signup-mode .auth-info-login,
-            .auth-modal.signup-mode .auth-form-login {
-                display: none;
-            }
-
-            .auth-modal.signup-mode .auth-info-signup,
-            .auth-modal.signup-mode .auth-form-signup {
-                display: flex;
-                opacity: 1;
-                transform: none;
-                pointer-events: auto;
+            .footer-grid {
+                grid-template-columns: 1fr 1fr;
             }
         }
 
-        @media (max-width: 500px) {
-            .auth-modal-overlay {
-                padding: 10px;
-            }
-
-            .auth-modal-info {
-                padding: 28px 22px;
-            }
-
-            .auth-info-login,
-            .auth-info-signup {
-                padding: 28px 22px;
-            }
-
-            .auth-modal-form {
-                padding: 28px 22px;
-            }
-
-            .auth-form-signup {
-                padding: 28px 22px;
-            }
-
-            .auth-modal-header h2 {
-                font-size: 1.5rem;
-            }
-        }
-            
-
-            .auth-modal-info {
-                min-height: auto;
-                padding: 35px 30px;
-            }
-
-            .auth-modal-info h2 {
-                font-size: 1.7rem;
-            }
-
-            .auth-features-list {
+        @media (max-width: 640px) {
+            .nav-links {
                 display: none;
             }
-
-            .auth-modal-form {
-                padding: 35px 30px;
+            .hero-content {
+                padding: 36px 24px;
             }
-        
-
-        @media (max-width: 500px) {
-            .auth-modal-overlay {
-                padding: 10px;
-            }
-
-            .auth-modal-info {
-                padding: 28px 22px;
-            }
-
-            .auth-modal-form {
-                padding: 28px 22px;
-            }
-
-            .auth-modal-header h2 {
-                font-size: 1.5rem;
+            .opportunity-grid,
+            .footer-grid {
+                grid-template-columns: 1fr;
             }
         }
     </style>
 </head>
 <body>
 
-    <header>
-        <div class="container nav">
-            <div class="brand"><div class="brand-badge"><img src="<?= base_url('Logo.jpg') ?>" alt="Landly" class="brand-logo"></div></div>
+    <header class="site-header">
+        <div class="container nav-bar">
+            <a href="<?= base_url('/') ?>" class="brand-link">
+                <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 4H13V25H30V32H6V4Z" fill="#134E35"/><path d="M15 4H21V18H30V23H15V4Z" fill="#228B5B"/></svg></span>
+                <span>Landly</span>
+            </a>
+
             <nav class="nav-links">
+                <a href="#" class="active">Home</a>
+                <a href="#marketplace">Properties</a>
                 <a href="#features">Features</a>
-                <a href="#contact">Contact</a>
+                <a href="#marketplace">Map</a>
+                <a href="#contact">About</a>
             </nav>
+
             <div class="nav-actions">
-                <a href="auth"> <button class="btn btn-outline" >Log in</button> </a>
+                <a href="<?= base_url('auth') ?>" class="btn-text" data-auth-modal="login">Log in</a>
+                <a href="<?= base_url('auth') ?>?mode=signup" class="btn-emerald" data-auth-modal="signup">Sign Up &rarr;</a>
             </div>
         </div>
     </header>
 
-    <section class="hero-section">
-        <div class="wave-container wave-top wave-green" aria-hidden="true">
-            <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
-                <path class="wave-layer" fill="#0c1a1b" fill-opacity="0.9" d="M0,48L80,53.3C160,59,320,69,480,69.3C640,69,800,59,960,53.3C1120,48,1280,48,1360,48L1440,48L1440,0L1360,0C1280,0,1120,0,960,0C800,0,640,0,480,0C320,0,160,0,80,0L0,0Z"></path>
-                <path class="wave-layer wave-layer--move" fill="#14312c" fill-opacity="0.85" d="M0,32L60,37.3C120,43,240,53,360,53.3C480,53,600,43,720,37.3C840,32,960,32,1080,32C1200,32,1320,32,1380,32L1440,32L1440,0L1380,0C1320,0,1200,0,1080,0C960,0,840,0,720,0C600,0,480,0,360,0C240,0,120,0,60,0L0,0Z"></path>
-            </svg>
-        </div>
-        <div class="container hero-grid">
-            <div class="hero-content">
-                <span class="pill">Exclusive land marketplace</span>
-                <h1>Find and secure premium land in Nasugbu.</h1>
-                <p style="margin-bottom: 30px">Explore verified lots in Nasugbu, Batangas and discover the right property for your next move.</p>
-                <a href="#features" class="btn btn-primary">Explore available lands</a>
-            </div>
-            <div class="hero-glass">
-                <div class="hero-slideshow" aria-hidden="true">
-                    <div class="hero-slide" style="background-image: url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTzDJO41WAj-rQ3zP8unfkn8EPxVoLnWCHCMQ&s');"></div>
-                    <div class="hero-slide" style="background-image: url('https://img.fazwaz.com/eyJidWNrZXQiOiJwcmQtbGlmdWxsY29ubmVjdC1iYWNrZW5kLWIyYi1pbWFnZXMiLCJrZXkiOiJwcm9wZXJ0aWVzXC85ZjJhMjg4Yi0wMTE2LTQwMjAtOWU1Yy00YWZkMjIyM2QzNWJcL2Y3ZGFmNjQ5LTk3MTItNGY4NC05OTE1LTlkZDRjNDQwMTRiYS5qcGciLCJlZGl0cyI6eyJyb3RhdGUiOm51bGwsInJlc2l6ZSI6eyJ3aWR0aCI6MzU1LCJoZWlnaHQiOjI0MCwiZml0IjoiY292ZXIifX19');"></div>
-                    <div class="hero-slide" style="background-image: url('https://images.real.ph/real/uploads/listings/large/listing_655e15edd5dc5582_1700664813.jpg');"></div>
-                </div>
-            </div>
-        </div>
-    </section>
+    <main>
+        <!-- Hero Section -->
+        <section class="hero-wrapper">
+            <div class="container">
+                <div class="hero-banner">
+                    <div class="hero-slides" id="heroSlides">
+                        <div class="hero-slide active" style="background-image: url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1600&q=85');"></div>
+                        <div class="hero-slide" style="background-image: url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1600&q=85');"></div>
+                        <div class="hero-slide" style="background-image: url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1600&q=85');"></div>
+                    </div>
+                    <div class="hero-overlay"></div>
 
-    <section class="section" id="features">
-        <div class="container">
-            <div class="section-header">
-                <h2>Built around the Landly flow</h2>
-                <span class="feature-pill">What the system supports</span>
-            </div>
-            <div class="features-grid stagger-children">
-                <!-- Row 1 -->
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                    <div class="hero-content">
+                        <h1>Find and secure premium land in Nasugbu</h1>
+                        <p>Explore verified lots in Nasugbu, Batangas and discover the right property for your next residential, agricultural, or commercial investment.</p>
+                        <div class="hero-ctas">
+                            <a href="#marketplace" class="btn-pill-white">Explore properties &rarr;</a>
+                            <a href="<?= base_url('auth') ?>" class="btn-pill-outline">Get started &rarr;</a>
+                        </div>
                     </div>
-                    <h3>Seller and Listing Review</h3>
-                    <p>Sellers upload their profile requirements and land documents. Admin review helps buyers see which listings are verified, pending, or rejected.</p>
-                    <span class="feature-tag">Admin checked</span>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <svg viewBox="0 0 24 24"><path d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+
+                    <div class="hero-dots" id="heroDots">
+                        <button type="button" class="hero-dot active" data-slide="0" aria-label="Slide 1"></button>
+                        <button type="button" class="hero-dot" data-slide="1" aria-label="Slide 2"></button>
+                        <button type="button" class="hero-dot" data-slide="2" aria-label="Slide 3"></button>
                     </div>
-                    <h3>Location Details</h3>
-                    <p>Listings show the barangay, city, province, and map coordinates provided by the seller, so buyers can understand where the land is located.</p>
-                    <span class="feature-tag">Nasugbu focused</span>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <svg viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-                    </div>
-                    <h3>Seller Dashboard</h3>
-                    <p>Sellers can add listings, upload proof documents, track views, review inquiries, and update inquiry status from one dashboard.</p>
-                    <span class="feature-tag">Listing tools</span>
-                </div>
-                <!-- Row 2 -->
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <svg viewBox="0 0 24 24"><path d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
-                    </div>
-                    <h3>Buyer Inquiry Flow</h3>
-                    <p>Buyers browse approved listings, save properties, and send inquiries to sellers when they want more information about a lot.</p>
-                    <span class="feature-tag">Buyer to seller</span>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <svg viewBox="0 0 24 24"><path d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-                    </div>
-                    <h3>Messages After Inquiry</h3>
-                    <p>Once an inquiry exists, the buyer and seller can continue the conversation in the message section and keep the discussion tied to the listing.</p>
-                    <span class="feature-tag">Conversation based</span>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">
-                        <svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/><path d="M12 8v4m0 0v.01"/></svg>
-                    </div>
-                    <h3>Report and Moderation</h3>
-                    <p>Users can report listings or messages. Admins can review reports, inspect the context, and decide whether to dismiss or take action.</p>
-                    <span class="feature-tag">Safer platform</span>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <!-- Layered Wave Divider to Footer -->
-    <div class="footer-wave">
-        <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
-            <path fill="#efe7d8" fill-opacity="0.3" d="M0,60L48,55C96,50,192,40,288,45C384,50,480,70,576,75C672,80,768,70,864,60C960,50,1056,40,1152,45C1248,50,1344,70,1392,80L1440,90L1440,120L1392,120C1344,120,1248,120,1152,120C1056,120,960,120,864,120C768,120,672,120,576,120C480,120,384,120,288,120C192,120,96,120,48,120L0,120Z"></path>
-            <path fill="#efe7d8" fill-opacity="0.6" d="M0,80L48,75C96,70,192,60,288,60C384,60,480,70,576,75C672,80,768,80,864,75C960,70,1056,60,1152,60C1248,60,1344,70,1392,75L1440,80L1440,120L1392,120C1344,120,1248,120,1152,120C1056,120,960,120,864,120C768,120,672,120,576,120C480,120,384,120,288,120C192,120,96,120,48,120L0,120Z"></path>
-            <path fill="#efe7d8" d="M0,95L48,92C96,89,192,83,288,80C384,77,480,77,576,80C672,83,768,89,864,92C960,95,1056,95,1152,92C1248,89,1344,83,1392,80L1440,77L1440,120L1392,120C1344,120,1248,120,1152,120C1056,120,960,120,864,120C768,120,672,120,576,120C480,120,384,120,288,120C192,120,96,120,48,120L0,120Z"></path>
-        </svg>
-    </div>
+        <!-- Features / Opportunity Section -->
+        <section class="opportunity-section" id="features">
+            <div class="container">
+                <div class="section-title-center">
+                    <h2>Your Next Land Opportunity</h2>
+                    <p>Verified land listings, transparent documentation, and direct buyer-to-seller communication.</p>
+                </div>
 
-    <footer class="cream-footer" id="contact">
+                <div class="opportunity-grid">
+                    <div class="opportunity-card">
+                        <div class="opportunity-icon">
+                            <svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                        </div>
+                        <h3>Verified Lots</h3>
+                        <p>Admin-reviewed seller profiles and land title documents help buyers browse with confidence.</p>
+                    </div>
+
+                    <div class="opportunity-card">
+                        <div class="opportunity-icon">
+                            <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                        </div>
+                        <h3>Nasugbu Focused</h3>
+                        <p>Interactive satellite mapping pinpoints barangay, road access, and exact property coordinates.</p>
+                    </div>
+
+                    <div class="opportunity-card">
+                        <div class="opportunity-icon">
+                            <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                        </div>
+                        <h3>Direct Inquiries</h3>
+                        <p>Send inquiries directly to verified sellers and continue conversations in real-time messaging.</p>
+                    </div>
+
+                    <div class="opportunity-card">
+                        <div class="opportunity-icon">
+                            <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        </div>
+                        <h3>Safe &amp; Moderated</h3>
+                        <p>Built-in listing and message reporting keeps the Nasugbu marketplace transparent and secure.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Split Marketplace & Map Section (Matches Screenshot 3) -->
+        <section class="marketplace-section" id="marketplace">
+            <div class="container">
+                <div class="marketplace-header">
+                    <div>
+                        <h2>Explore Verified Lots in Nasugbu</h2>
+                        <p><?= $availableResultCount ?> available <?= $availableResultCount === 1 ? 'property' : 'properties' ?> ready for inquiry and inspection</p>
+                    </div>
+                    <a href="<?= base_url('auth') ?>" class="btn-emerald">Open Full Marketplace &rarr;</a>
+                </div>
+
+                <div class="split-marketplace">
+                    <aside class="split-sidebar">
+                        <div class="split-search-box">
+                            <div class="search-input-wrap">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+                                <input type="text" id="landingSearchInput" placeholder="Search for marketplace..." />
+                            </div>
+                        </div>
+
+                        <div class="filter-chips-row" id="landingFilterChips">
+                            <button type="button" class="filter-chip active" data-type="all">All</button>
+                            <button type="button" class="filter-chip" data-type="agricultural">Agricultural</button>
+                            <button type="button" class="filter-chip" data-type="residential">Residential</button>
+                            <button type="button" class="filter-chip" data-type="commercial">Commercial</button>
+                            <button type="button" class="filter-chip" data-type="beach">Beach Lot</button>
+                        </div>
+
+                        <div class="split-cards-list" id="landingCardsList">
+                            <?php if ($availableListings === []): ?>
+                                <div style="padding: 24px; text-align: center; color: var(--text-muted); font-size: 0.9rem;">
+                                    No available listings found yet. Sign up to check new properties!
+                                </div>
+                            <?php else: ?>
+                                <?php foreach ($availableListings as $idx => $listing): ?>
+                                    <?php
+                                        $lid = (int) ($listing['listing_id'] ?? 0);
+                                        $title = (string) ($listing['title'] ?? 'Untitled Listing');
+                                        $loc = (string) ($listing['location_label'] ?? 'Nasugbu, Batangas');
+                                        $price = (float) ($listing['price_value'] ?? 0);
+                                        $area = (float) ($listing['area_value'] ?? 0);
+                                        $typeLabel = (string) ($listing['property_type_label'] ?? 'Land');
+                                        $imgUrl = (string) ($listing['image_url'] ?? base_url('default1.png'));
+                                        $lat = $listing['latitude'] ?? '';
+                                        $lng = $listing['longitude'] ?? '';
+                                    ?>
+                                    <div class="split-card <?= $idx === 0 ? 'active' : '' ?>"
+                                         data-listing-id="<?= $lid ?>"
+                                         data-type="<?= esc(strtolower($typeLabel)) ?>"
+                                         data-search="<?= esc(strtolower($title . ' ' . $loc . ' ' . $typeLabel)) ?>"
+                                         data-lat="<?= esc((string) $lat) ?>"
+                                         data-lng="<?= esc((string) $lng) ?>">
+                                        <div class="split-card-img-wrap">
+                                            <img src="<?= esc($imgUrl) ?>" alt="<?= esc($title) ?>" onerror="this.onerror=null;this.src='<?= base_url('default1.png') ?>';">
+                                            <span class="split-card-badge">Verified</span>
+                                        </div>
+                                        <div class="split-card-body">
+                                            <div class="split-card-title"><?= esc($title) ?></div>
+                                            <div class="split-card-meta"><?= number_format($area) ?> sqm &bull; <?= esc($typeLabel) ?> &bull; <?= esc($loc) ?></div>
+                                            <div class="split-card-footer">
+                                                <span class="split-card-price">&#8369;<?= number_format($price, 0) ?></span>
+                                                <a href="<?= base_url('auth') ?>" class="btn-card-action">Inquire Now</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
+                        </div>
+                    </aside>
+
+                    <div class="split-map-panel">
+                        <div class="map-layer-toggle">
+                            <button type="button" class="map-layer-btn active" id="btnSatelliteLayer">Satellite</button>
+                            <button type="button" class="map-layer-btn" id="btnStreetLayer">Street</button>
+                        </div>
+                        <div id="landingListingsMap"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer" id="contact">
         <div class="container">
             <div class="footer-grid">
-                <div class="footer-about">
-                    <div class="footer-brand">
-                        <div class="brand-badge"><img src="<?= base_url('Logo.jpg') ?>" alt="Landly" class="brand-logo"></div>
-                    </div>
-                    <p class="footer-description">A land listing platform for buyers, sellers, and admins managing properties in Nasugbu, Batangas.</p>
+                <div>
+                    <a href="<?= base_url('/') ?>" class="brand-link">
+                        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 4H13V25H30V32H6V4Z" fill="#134E35"/><path d="M15 4H21V18H30V23H15V4Z" fill="#228B5B"/></svg></span>
+                        <span>Landly</span>
+                    </a>
+                    <p class="footer-desc">A verified land marketplace connecting buyers, sellers, and administrators across Nasugbu, Batangas.</p>
                 </div>
-                <div class="footer-column">
+
+                <div class="footer-col">
                     <h4>Marketplace</h4>
-                    <a href="auth">Browse Listings</a>
-                    <a href="auth">Save Properties</a>
-                    <a href="auth">Send Inquiries</a>
-                    <a href="auth">Message Sellers</a>
+                    <a href="<?= base_url('auth') ?>">Browse Verified Lots</a>
+                    <a href="<?= base_url('auth') ?>">Saved Properties</a>
+                    <a href="<?= base_url('auth') ?>">Send Inquiries</a>
+                    <a href="<?= base_url('auth') ?>">Message Sellers</a>
                 </div>
-                <div class="footer-column">
-                    <h4>System Flow</h4>
-                    <a href="auth">Seller Verification</a>
-                    <a href="auth">Listing Review</a>
-                    <a href="auth">Reports</a>
-                    <a href="auth">Admin Dashboard</a>
+
+                <div class="footer-col">
+                    <h4>Platform</h4>
+                    <a href="<?= base_url('auth') ?>">Seller Verification</a>
+                    <a href="<?= base_url('auth') ?>">Document Review</a>
+                    <a href="<?= base_url('auth') ?>">Interactive Map</a>
+                    <a href="<?= base_url('auth') ?>">LandlyBot Assistant</a>
                 </div>
-                <div class="footer-subscribe">
-                    <h4>Use Landly</h4>
-                    <p>Log in or create an account to browse listings, ask sellers questions, or submit land for review.</p>
-                    <form class="subscribe-form">
-                        <a href="auth" class="subscribe-btn" style="text-decoration: none; text-align: center;">Open App</a>
-                    </form>
+
+                <div class="footer-col">
+                    <h4>Get Started</h4>
+                    <p style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: 14px;">Create a buyer or seller account to access full listing details and messaging.</p>
+                    <a href="<?= base_url('auth') ?>" class="btn-emerald" style="display: inline-flex;">Open Landly App &rarr;</a>
                 </div>
             </div>
+
             <div class="footer-bottom">
-                <p>© 2026 Landly. All rights reserved.</p>
+                <span>&copy; <?= date('Y') ?> Landly. All rights reserved.</span>
+                <span>Nasugbu, Batangas, Philippines</span>
             </div>
         </div>
     </footer>
 
-    <!-- Auth Modal -->
-    <div class="auth-modal-overlay" id="authModal">
-        <div class="auth-modal" id="authModalContainer">
-            <!-- Info Panel (slides between left and right) -->
-            <div class="auth-modal-info">
-                <!-- Login Info Content -->
-                <div class="auth-info-login">
-                    <div class="brand">
-                        <div class="brand-badge"><img src="<?= base_url('Logo.jpg') ?>" alt="Landly" class="brand-logo"></div>
-                    </div>
-                    <h2>Secure your place in the premium land marketplace.</h2>
-                    <p class="tagline">Access exclusive land deals, verified ownership documents, and secure transactions all in one place.</p>
-                    <div class="auth-features-list">
-                        <div class="auth-feature-item">
-                            <svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-                            <span>Verified ownership & secure escrow</span>
-                        </div>
-                        <div class="auth-feature-item">
-                            <svg viewBox="0 0 24 24"><path d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
-                            <span>Advanced satellite mapping tools</span>
-                        </div>
-                        <div class="auth-feature-item">
-                            <svg viewBox="0 0 24 24"><path d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                            <span>Off-market premium listings</span>
-                        </div>
+    <!-- Floating LandlyBot Widget (Matches Screenshots 1 & 4) -->
+    <div class="bot-popup" id="landingBotPopup">
+        <div class="bot-popup-header">
+            <div class="bot-popup-identity">
+                <div class="bot-avatar">
+                    &#129302;
+                    <span class="bot-online-dot"></span>
+                </div>
+                <div>
+                    <strong>LandlyBot</strong>
+                    <span>Real Estate Assistant</span>
+                </div>
+            </div>
+            <button type="button" class="bot-close-btn" id="closeLandingBot" aria-label="Close chat">&times;</button>
+        </div>
+        <div class="bot-popup-body">
+            <div class="bot-msg assistant">
+                Hello! Need help finding verified land in Nasugbu or tracking your inquiry?
+            </div>
+            <div class="bot-msg user">
+                Show me available lots in Nasugbu!
+            </div>
+            <div class="bot-msg assistant">
+                We currently have <?= $availableResultCount ?> verified <?= $availableResultCount === 1 ? 'listing' : 'listings' ?> available. Sign in as a buyer to chat with me live and get tailored property matches!
+            </div>
+        </div>
+        <div class="bot-popup-footer">
+            <a href="<?= base_url('auth') ?>" class="btn-emerald" style="justify-content: center;">Sign in to Chat Live &rarr;</a>
+        </div>
+    </div>
+
+    <button type="button" class="bot-fab" id="landingBotFab" aria-label="Open LandlyBot">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span class="bot-fab-badge">1</span>
+    </button>
+
+    <div class="landing-auth-overlay" id="landingAuthModalOverlay" aria-hidden="true">
+        <div class="landing-auth-card" role="dialog" aria-modal="true" aria-label="Sign in or create account">
+            <button type="button" class="landing-auth-close" id="landingAuthClose" aria-label="Close">&times;</button>
+
+            <div class="landing-auth-left">
+                <div style="display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:1.25rem;">
+                    <svg width="28" height="28" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 4H13V25H30V32H6V4Z" fill="#FFFFFF"/><path d="M15 4H21V18H30V23H15V4Z" fill="#95D5B2"/></svg>
+                    <span>Landly</span>
+                </div>
+
+                <div>
+                    <h2 id="landingAuthLeftTitle">Secure your place in the Nasugbu land marketplace.</h2>
+                    <p id="landingAuthLeftSub">Access verified agricultural, residential, and coastal properties in Batangas.</p>
+                    <div class="landing-auth-checks">
+                        <div class="landing-auth-check">&#10003; Verified Land Titles &amp; Mapping</div>
+                        <div class="landing-auth-check">&#10003; Direct Buyer-Seller Transactions</div>
+                        <div class="landing-auth-check">&#10003; Secure Document Vault &amp; KYC</div>
                     </div>
                 </div>
-                <!-- Signup Info Content -->
-                <div class="auth-info-signup">
-                    <div class="brand">
-                        <div class="brand-badge"><img src="<?= base_url('Logo.jpg') ?>" alt="Landly" class="brand-logo"></div>
-                    </div>
-                    <h2>Join the exclusive land marketplace.</h2>
-                    <p class="tagline">Create your account to access curated listings, secure document storage, and connect with verified buyers and sellers.</p>
-                    <div class="auth-features-list">
-                        <div class="auth-feature-item">
-                            <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                            <span>Join 10,000+ verified members</span>
-                        </div>
-                        <div class="auth-feature-item">
-                            <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                            <span>Bank-grade security & privacy</span>
-                        </div>
-                        <div class="auth-feature-item">
-                            <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                            <span>24/7 concierge support</span>
-                        </div>
-                    </div>
+
+                <div style="font-size:0.78rem;color:rgba(255,255,255,0.75);">
+                    Nasugbu, Batangas, Philippines
                 </div>
             </div>
 
-            <!-- Form Panel (slides between right and left) -->
-            <div class="auth-modal-form">
-                <button class="auth-modal-close" id="closeAuthModal">
-                    <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
-                </button>
+            <div class="landing-auth-right">
+                <div class="landing-auth-alert" id="landingAuthAlert"></div>
 
-                <!-- Login Form -->
-                <div class="auth-form-login">
-                    <div class="auth-modal-header">
-                        <h2>Welcome back</h2>
-                        <p>Enter your credentials to access your account</p>
-                    </div>
-                    <form>
-                        <div class="auth-form-group">
-                            <label for="login-email">Email address</label>
-                            <input id="login-email" type="email" placeholder="you@example.com" />
+                <!-- Login Panel -->
+                <div id="landingLoginPanel">
+                    <h3>Welcome back</h3>
+                    <p class="landing-auth-sub">Enter your credentials to access your account</p>
+                    <form id="landingLoginForm" action="<?= base_url('auth/login') ?>" method="post">
+                        <?= csrf_field() ?>
+                        <div class="landing-auth-field">
+                            <label for="landing-login-email">Email address</label>
+                            <input id="landing-login-email" name="email" type="email" placeholder="you@example.com" required />
                         </div>
-                        <div class="auth-form-group">
-                            <label for="login-password">Password</label>
-                            <input id="login-password" type="password" placeholder="Enter your password" />
+                        <div class="landing-auth-field">
+                            <label for="landing-login-password">Password</label>
+                            <input id="landing-login-password" name="password" type="password" placeholder="Enter your password" required />
                         </div>
-                        <div class="auth-form-options">
-                            <label class="auth-remember">
-                                <input type="checkbox" />
-                                Remember me
-                            </label>
-                            <a href="#" class="auth-forgot">Forgot password?</a>
-                        </div>
-                        <button class="auth-btn" type="button">Sign In</button>
+                        <button type="submit" class="btn-emerald" id="landingLoginSubmit" style="width:100%;justify-content:center;padding:12px;margin-top:6px;">Sign In</button>
                     </form>
-                    <div class="auth-divider">or continue with</div>
-                    <div class="auth-social">
-                        <button class="auth-social-btn" type="button">
-                            <svg viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
-                            Google
-                        </button>
-                        <button class="auth-social-btn" type="button">
-                            <svg viewBox="0 0 24 24"><path fill="#1877F2" d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
-                            Facebook
-                        </button>
+                    <div class="landing-auth-switch">
+                        Don't have an account? <button type="button" id="landingSwitchToSignup">Create one</button>
                     </div>
-                    <p class="auth-switch">Don't have an account? <a id="switchToSignup">Create one</a></p>
                 </div>
 
-                <!-- Signup Form -->
-                <div class="auth-form-signup">
-                    <div class="auth-modal-header">
-                        <h2>Create account</h2>
-                        <p>Join the premium land marketplace today</p>
+                <!-- Signup Panel -->
+                <div id="landingSignupPanel" style="display:none;">
+                    <h3>Create account</h3>
+                    <p class="landing-auth-sub">Join the Nasugbu land marketplace</p>
+
+                    <div class="landing-auth-pills">
+                        <button type="button" class="landing-auth-pill active" id="landingRoleBuyer">Buyer</button>
+                        <button type="button" class="landing-auth-pill" id="landingRoleSeller">Seller</button>
                     </div>
-                    <form>
-                        <div class="auth-form-group">
-                            <label for="signup-name">Full name</label>
-                            <input id="signup-name" type="text" placeholder="Juan Dela Cruz" />
+
+                    <form id="landingSignupForm" action="<?= base_url('auth/signup/buyer') ?>" method="post" enctype="multipart/form-data">
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="role" id="landingSignupRole" value="buyer" />
+
+                        <div class="landing-auth-row">
+                            <div class="landing-auth-field">
+                                <label for="landing-fn">First Name *</label>
+                                <input id="landing-fn" name="first_name" type="text" placeholder="Juan" required />
+                            </div>
+                            <div class="landing-auth-field">
+                                <label for="landing-ln">Last Name *</label>
+                                <input id="landing-ln" name="last_name" type="text" placeholder="Dela Cruz" required />
+                            </div>
                         </div>
-                        <div class="auth-form-group">
-                            <label for="signup-email">Email address</label>
-                            <input id="signup-email" type="email" placeholder="you@example.com" />
+
+                        <div class="landing-auth-row">
+                            <div class="landing-auth-field">
+                                <label for="landing-em">Email Address *</label>
+                                <input id="landing-em" name="email" type="email" placeholder="you@example.com" required />
+                            </div>
+                            <div class="landing-auth-field">
+                                <label for="landing-ph">Phone Number *</label>
+                                <input id="landing-ph" name="phone" type="tel" placeholder="+63 917 123 4567" required />
+                            </div>
                         </div>
-                        <div class="auth-form-group">
-                            <label for="signup-password">Password</label>
-                            <input id="signup-password" type="password" placeholder="Create a strong password" />
+
+                        <div class="landing-auth-field">
+                            <label for="landing-pw">Password *</label>
+                            <input id="landing-pw" name="password" type="password" placeholder="At least 8 characters" required />
                         </div>
-                        <button class="auth-btn" type="button">Create Account</button>
+
+                        <div class="landing-auth-row">
+                            <div class="landing-auth-field">
+                                <label for="landing-id">Valid Government ID *</label>
+                                <input id="landing-id" name="valid_id" type="file" accept="image/*,.pdf" required />
+                            </div>
+                            <div class="landing-auth-field">
+                                <label for="landing-photo">Profile Photo (Optional)</label>
+                                <input id="landing-photo" name="profile_image" type="file" accept="image/*" />
+                            </div>
+                        </div>
+
+                        <div class="landing-auth-field" id="landingSellerSelfieWrap" style="display:none;padding:10px;background:#f3f9f5;border:1px solid #b7dcc6;border-radius:10px;">
+                            <label for="landing-selfie" style="color:#134e35;">Seller Requirement: Selfie With Valid ID *</label>
+                            <input id="landing-selfie" name="selfie_with_id" type="file" accept="image/*,.pdf" disabled />
+                        </div>
+
+                        <button type="submit" class="btn-emerald" id="landingSignupSubmit" style="width:100%;justify-content:center;padding:12px;margin-top:4px;">Create Buyer Account</button>
                     </form>
-                    <div class="auth-divider">or sign up with</div>
-                    <div class="auth-social">
-                        <button class="auth-social-btn" type="button">
-                            <svg viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
-                            Google
-                        </button>
-                        <button class="auth-social-btn" type="button">
-                            <svg viewBox="0 0 24 24"><path fill="#1877F2" d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
-                            Facebook
-                        </button>
+
+                    <div class="landing-auth-switch">
+                        Already have an account? <button type="button" id="landingSwitchToLogin">Sign in</button>
                     </div>
-                    <p class="auth-switch">Already have an account? <a id="switchToLogin">Sign in</a></p>
                 </div>
             </div>
         </div>
@@ -2628,203 +1572,304 @@ $availableResultCount = count($availableListings);
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
     <script>
-        // Scroll Reveal Animation
-        const revealElements = document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale, .stagger-children');
-        
-        const revealOnScroll = () => {
-            const windowHeight = window.innerHeight;
-            const revealPoint = 120;
+        (function () {
+            // Hero Slideshow
+            const slides = document.querySelectorAll('#heroSlides .hero-slide');
+            const dots = document.querySelectorAll('#heroDots .hero-dot');
+            let currentSlide = 0;
 
-            revealElements.forEach(element => {
-                const elementTop = element.getBoundingClientRect().top;
-                
-                if (elementTop < windowHeight - revealPoint) {
-                    element.classList.add('active');
-                }
+            function goToSlide(index) {
+                slides.forEach((s, i) => s.classList.toggle('active', i === index));
+                dots.forEach((d, i) => d.classList.toggle('active', i === index));
+                currentSlide = index;
+            }
+
+            dots.forEach((dot) => {
+                dot.addEventListener('click', () => {
+                    goToSlide(Number(dot.dataset.slide || 0));
+                });
             });
-        };
 
-        window.addEventListener('scroll', revealOnScroll);
-        revealOnScroll(); // Initial check
+            if (slides.length > 1) {
+                setInterval(() => {
+                    goToSlide((currentSlide + 1) % slides.length);
+                }, 5500);
+            }
 
-        // Smooth scroll for navigation links
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function(e) {
-                e.preventDefault();
-                const target = document.querySelector(this.getAttribute('href'));
-                if (target) {
-                    target.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'start'
+            // LandlyBot Popup Toggle
+            const botFab = document.getElementById('landingBotFab');
+            const botPopup = document.getElementById('landingBotPopup');
+            const closeBot = document.getElementById('closeLandingBot');
+
+            botFab?.addEventListener('click', () => {
+                botPopup?.classList.toggle('open');
+            });
+
+            closeBot?.addEventListener('click', () => {
+                botPopup?.classList.remove('open');
+            });
+
+            // Split Marketplace Filtering
+            const searchInput = document.getElementById('landingSearchInput');
+            const filterChips = document.querySelectorAll('#landingFilterChips .filter-chip');
+            const cards = document.querySelectorAll('#landingCardsList .split-card');
+            let activeType = 'all';
+
+            function applyLandingFilters() {
+                const q = (searchInput?.value || '').trim().toLowerCase();
+                cards.forEach((card) => {
+                    const type = (card.dataset.type || '').toLowerCase();
+                    const hay = (card.dataset.search || '').toLowerCase();
+                    const matchesType = activeType === 'all' || type.includes(activeType);
+                    const matchesQuery = q === '' || hay.includes(q);
+                    card.style.display = matchesType && matchesQuery ? 'block' : 'none';
+                });
+            }
+
+            searchInput?.addEventListener('input', applyLandingFilters);
+            filterChips.forEach((chip) => {
+                chip.addEventListener('click', () => {
+                    filterChips.forEach((c) => c.classList.remove('active'));
+                    chip.classList.add('active');
+                    activeType = chip.dataset.type || 'all';
+                    applyLandingFilters();
+                });
+            });
+
+            // Interactive Leaflet Map
+            const mapContainer = document.getElementById('landingListingsMap');
+            if (mapContainer && typeof L !== 'undefined') {
+                const pins = <?= json_encode($listingMapPins, $jsonFlags) ?>;
+                const defaultCenter = [14.0728, 120.6322]; // Nasugbu, Batangas
+                const map = L.map('landingListingsMap', { zoomControl: false }).setView(defaultCenter, 12);
+                L.control.zoom({ position: 'bottomright' }).addTo(map);
+
+                const satelliteLayer = L.tileLayer(
+                    'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+                    { maxZoom: 19, attribution: 'Tiles &copy; Esri' }
+                ).addTo(map);
+
+                const streetLayer = L.tileLayer(
+                    'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+                    { maxZoom: 19, attribution: '&copy; OpenStreetMap' }
+                );
+
+                const btnSat = document.getElementById('btnSatelliteLayer');
+                const btnStr = document.getElementById('btnStreetLayer');
+
+                btnSat?.addEventListener('click', () => {
+                    if (!map.hasLayer(satelliteLayer)) map.addLayer(satelliteLayer);
+                    if (map.hasLayer(streetLayer)) map.removeLayer(streetLayer);
+                    btnSat.classList.add('active');
+                    btnStr?.classList.remove('active');
+                });
+
+                btnStr?.addEventListener('click', () => {
+                    if (!map.hasLayer(streetLayer)) map.addLayer(streetLayer);
+                    if (map.hasLayer(satelliteLayer)) map.removeLayer(satelliteLayer);
+                    btnStr.classList.add('active');
+                    btnSat?.classList.remove('active');
+                });
+
+                const markersById = {};
+
+                function createPinIcon(isActive) {
+                    return L.divIcon({
+                        className: '',
+                        html: `<div class="landly-map-pin ${isActive ? 'is-active' : ''}"><div class="landly-map-pin-core"></div></div>`,
+                        iconSize: [30, 30],
+                        iconAnchor: [15, 28],
+                        popupAnchor: [0, -26]
                     });
                 }
-            });
-        });
 
-        // Parallax effect on scroll
-        let ticking = false;
-        window.addEventListener('scroll', () => {
-            if (!ticking) {
-                window.requestAnimationFrame(() => {
-                    const scrolled = window.pageYOffset;
-                    const heroGlass = document.querySelector('.hero-glass');
-                    if (heroGlass && scrolled < 600) {
-                        heroGlass.style.transform = `translateY(${scrolled * 0.1}px)`;
-                    }
-                    ticking = false;
+                pins.forEach((pin, index) => {
+                    const marker = L.marker([pin.lat, pin.lng], { icon: createPinIcon(index === 0) }).addTo(map);
+                    marker.bindPopup(`
+                        <div style="min-width:190px;font-family:Inter,sans-serif;">
+                            <strong style="display:block;font-size:13px;margin-bottom:3px;">${pin.title}</strong>
+                            <div style="font-size:11px;color:#6b7280;margin-bottom:6px;">${pin.location}</div>
+                            <div style="font-weight:700;color:#134e35;font-size:13px;">&#8369;${Number(pin.price).toLocaleString()}</div>
+                        </div>
+                    `);
+                    markersById[pin.id] = marker;
+
+                    marker.on('click', () => {
+                        setActiveListing(pin.id);
+                    });
                 });
-                ticking = true;
-            }
-        });
 
-        // Add hover ripple effect to buttons
-        document.querySelectorAll('.btn').forEach(btn => {
-            btn.addEventListener('mouseenter', function(e) {
-                const rect = this.getBoundingClientRect();
-                const x = e.clientX - rect.left;
-                const y = e.clientY - rect.top;
-                
-                const ripple = document.createElement('span');
-                ripple.style.cssText = `
-                    position: absolute;
-                    background: rgba(255,255,255,0.3);
-                    border-radius: 50%;
-                    width: 0;
-                    height: 0;
-                    left: ${x}px;
-                    top: ${y}px;
-                    transform: translate(-50%, -50%);
-                    animation: ripple 0.6s ease-out forwards;
-                `;
-                this.appendChild(ripple);
-                setTimeout(() => ripple.remove(), 600);
-            });
-        });
-
-        // Add CSS for ripple animation dynamically
-        const rippleStyle = document.createElement('style');
-        rippleStyle.textContent = `
-            @keyframes ripple {
-                to {
-                    width: 200px;
-                    height: 200px;
-                    opacity: 0;
+                if (pins.length > 0) {
+                    const bounds = L.latLngBounds(pins.map((p) => [p.lat, p.lng]));
+                    map.fitBounds(bounds, { padding: [50, 50], maxZoom: 14 });
                 }
-            }
-        `;
-        document.head.appendChild(rippleStyle);
 
-        // Magnetic effect on cards
-        document.querySelectorAll('.feature-card, .testimonial-card, .result-card').forEach(card => {
-            card.addEventListener('mousemove', function(e) {
-                const rect = this.getBoundingClientRect();
-                const x = e.clientX - rect.left;
-                const y = e.clientY - rect.top;
-                const centerX = rect.width / 2;
-                const centerY = rect.height / 2;
-                const rotateX = (y - centerY) / 20;
-                const rotateY = (centerX - x) / 20;
-                
-                this.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-10px)`;
-            });
-            
-            card.addEventListener('mouseleave', function() {
-                this.style.transform = '';
-            });
-        });
-
-        // Counter animation for stats (if any)
-        const animateValue = (element, start, end, duration) => {
-            let startTimestamp = null;
-            const step = (timestamp) => {
-                if (!startTimestamp) startTimestamp = timestamp;
-                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
-                element.innerHTML = Math.floor(progress * (end - start) + start);
-                if (progress < 1) {
-                    window.requestAnimationFrame(step);
+                function setActiveListing(listingId) {
+                    cards.forEach((c) => {
+                        c.classList.toggle('active', Number(c.dataset.listingId) === Number(listingId));
+                    });
+                    Object.entries(markersById).forEach(([id, marker]) => {
+                        marker.setIcon(createPinIcon(Number(id) === Number(listingId)));
+                    });
                 }
-            };
-            window.requestAnimationFrame(step);
-        };
 
-        // Typing effect for hero subtitle (optional enhancement)
-        const heroSubtitle = document.querySelector('.hero-content p');
-        if (heroSubtitle) {
-            heroSubtitle.style.opacity = '0';
-            heroSubtitle.style.animation = 'fadeInUp 1s ease-out 0.6s forwards';
-        }
+                cards.forEach((card) => {
+                    card.addEventListener('click', () => {
+                        const id = Number(card.dataset.listingId || 0);
+                        const lat = parseFloat(card.dataset.lat || '');
+                        const lng = parseFloat(card.dataset.lng || '');
+                        setActiveListing(id);
+                        if (!Number.isNaN(lat) && !Number.isNaN(lng)) {
+                            map.flyTo([lat, lng], 15, { duration: 0.7 });
+                            markersById[id]?.openPopup();
+                        }
+                    });
+                });
+            }
 
-        // Add loading animation class removal
-        document.body.classList.add('loaded');
+            // Native Auth Popup Modal on Landing Page (No iframe)
+            const authOverlay = document.getElementById('landingAuthModalOverlay');
+            const authClose = document.getElementById('landingAuthClose');
+            const authAlert = document.getElementById('landingAuthAlert');
+            const loginPanel = document.getElementById('landingLoginPanel');
+            const signupPanel = document.getElementById('landingSignupPanel');
+            const switchToSignup = document.getElementById('landingSwitchToSignup');
+            const switchToLogin = document.getElementById('landingSwitchToLogin');
+            const roleBuyerBtn = document.getElementById('landingRoleBuyer');
+            const roleSellerBtn = document.getElementById('landingRoleSeller');
+            const signupRoleInput = document.getElementById('landingSignupRole');
+            const sellerSelfieWrap = document.getElementById('landingSellerSelfieWrap');
+            const sellerSelfieInput = document.getElementById('landing-selfie');
+            const signupSubmitBtn = document.getElementById('landingSignupSubmit');
+            const loginForm = document.getElementById('landingLoginForm');
+            const signupForm = document.getElementById('landingSignupForm');
 
-        // Auth Modal Functionality
-        const authModal = document.getElementById('authModal');
-        const authModalContainer = document.getElementById('authModalContainer');
-        const openLoginBtn = document.getElementById('openLoginModal');
-        const openSignupBtn = document.getElementById('openSignupModal');
-        const closeAuthBtn = document.getElementById('closeAuthModal');
-        const switchToSignupBtn = document.getElementById('switchToSignup');
-        const switchToLoginBtn = document.getElementById('switchToLogin');
+            function showAuthAlert(type, message) {
+                if (!authAlert) return;
+                authAlert.className = `landing-auth-alert ${type}`;
+                authAlert.textContent = message;
+            }
 
-        // Open modal in login mode
-        if (openLoginBtn && authModal && authModalContainer) {
-            openLoginBtn.addEventListener('click', () => {
-                authModalContainer.classList.remove('signup-mode');
-                authModal.classList.add('active');
+            function clearAuthAlert() {
+                if (!authAlert) return;
+                authAlert.className = 'landing-auth-alert';
+                authAlert.textContent = '';
+            }
+
+            function setModalMode(mode) {
+                clearAuthAlert();
+                const isSignup = mode === 'signup';
+                if (loginPanel) loginPanel.style.display = isSignup ? 'none' : 'block';
+                if (signupPanel) signupPanel.style.display = isSignup ? 'block' : 'none';
+            }
+
+            function setSignupRole(role) {
+                const isSeller = role === 'seller';
+                roleBuyerBtn?.classList.toggle('active', !isSeller);
+                roleSellerBtn?.classList.toggle('active', isSeller);
+                if (signupRoleInput) signupRoleInput.value = isSeller ? 'seller' : 'buyer';
+                if (signupForm) signupForm.action = isSeller ? '<?= base_url('auth/signup/seller') ?>' : '<?= base_url('auth/signup/buyer') ?>';
+                if (sellerSelfieWrap) sellerSelfieWrap.style.display = isSeller ? 'block' : 'none';
+                if (sellerSelfieInput) {
+                    sellerSelfieInput.disabled = !isSeller;
+                    sellerSelfieInput.required = isSeller;
+                }
+                if (signupSubmitBtn) signupSubmitBtn.textContent = isSeller ? 'Create Seller Account' : 'Create Buyer Account';
+            }
+
+            function openLandingAuthModal(mode) {
+                if (!authOverlay) return;
+                setModalMode(mode === 'signup' ? 'signup' : 'login');
+                authOverlay.classList.add('open');
+                authOverlay.setAttribute('aria-hidden', 'false');
                 document.body.style.overflow = 'hidden';
-            });
-        }
+            }
 
-        // Open modal in signup mode
-        if (openSignupBtn && authModal && authModalContainer) {
-            openSignupBtn.addEventListener('click', () => {
-                authModalContainer.classList.add('signup-mode');
-                authModal.classList.add('active');
-                document.body.style.overflow = 'hidden';
-            });
-        }
+            function closeLandingAuthModal() {
+                if (!authOverlay) return;
+                authOverlay.classList.remove('open');
+                authOverlay.setAttribute('aria-hidden', 'true');
+                document.body.style.overflow = '';
+            }
 
-        // Close modal
-        const closeModal = () => {
-            authModal.classList.remove('active');
-            document.body.style.overflow = '';
-        };
+            switchToSignup?.addEventListener('click', () => setModalMode('signup'));
+            switchToLogin?.addEventListener('click', () => setModalMode('login'));
+            roleBuyerBtn?.addEventListener('click', () => setSignupRole('buyer'));
+            roleSellerBtn?.addEventListener('click', () => setSignupRole('seller'));
 
-        if (closeAuthBtn) {
-            closeAuthBtn.addEventListener('click', closeModal);
-        }
-
-        // Close on overlay click
-        if (authModal) {
-            authModal.addEventListener('click', (e) => {
-                if (e.target === authModal) {
-                    closeModal();
+            loginForm?.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                clearAuthAlert();
+                const btn = document.getElementById('landingLoginSubmit');
+                if (btn) { btn.disabled = true; btn.textContent = 'Signing in...'; }
+                try {
+                    const res = await fetch(loginForm.action, {
+                        method: 'POST',
+                        body: new FormData(loginForm),
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    });
+                    if (res.ok) {
+                        showAuthAlert('success', 'Login successful! Redirecting...');
+                        window.location.href = (res.redirected && res.url) ? res.url : '<?= base_url('/') ?>';
+                        return;
+                    }
+                    let msg = 'Invalid email or password.';
+                    try { const data = await res.json(); if (data?.message) msg = data.message; } catch (_) {}
+                    showAuthAlert('error', msg);
+                } catch (_) {
+                    showAuthAlert('error', 'Unable to sign in. Please try again.');
+                } finally {
+                    if (btn) { btn.disabled = false; btn.textContent = 'Sign In'; }
                 }
             });
-        }
 
-        // Switch to signup mode (panels swap with animation)
-        if (switchToSignupBtn && authModalContainer) {
-            switchToSignupBtn.addEventListener('click', (e) => {
+            signupForm?.addEventListener('submit', async (e) => {
                 e.preventDefault();
-                authModalContainer.classList.add('signup-mode');
+                clearAuthAlert();
+                if (signupSubmitBtn) signupSubmitBtn.disabled = true;
+                try {
+                    const res = await fetch(signupForm.action, {
+                        method: 'POST',
+                        body: new FormData(signupForm),
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    });
+                    if (res.ok) {
+                        signupForm.reset();
+                        setSignupRole('buyer');
+                        setModalMode('login');
+                        showAuthAlert('success', 'Account created! You can now sign in.');
+                        return;
+                    }
+                    let msg = 'Registration failed. Please check your details.';
+                    try { const data = await res.json(); if (data?.message) msg = data.message; } catch (_) {}
+                    showAuthAlert('error', msg);
+                } catch (_) {
+                    showAuthAlert('error', 'Unable to register. Please try again.');
+                } finally {
+                    if (signupSubmitBtn) signupSubmitBtn.disabled = false;
+                }
             });
-        }
 
-        // Switch to login mode (panels swap back)
-        if (switchToLoginBtn && authModalContainer) {
-            switchToLoginBtn.addEventListener('click', (e) => {
-                e.preventDefault();
-                authModalContainer.classList.remove('signup-mode');
+            document.querySelectorAll('[data-auth-modal], a[href*="/auth"], a[href="auth"]').forEach((link) => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const explicitMode = link.getAttribute('data-auth-modal');
+                    const text = (link.textContent || '').toLowerCase();
+                    const mode = explicitMode || ((text.includes('sign up') || text.includes('get started')) ? 'signup' : 'login');
+                    openLandingAuthModal(mode);
+                });
             });
-        }
 
-        // Close on Escape key
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                closeModal();
-            }
-        });
+            authClose?.addEventListener('click', closeLandingAuthModal);
+            authOverlay?.addEventListener('click', (e) => {
+                if (e.target === authOverlay) closeLandingAuthModal();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && authOverlay?.classList.contains('open')) {
+                    closeLandingAuthModal();
+                }
+            });
+        })();
     </script>
 </body>
 </html>

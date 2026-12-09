@@ -159,23 +159,23 @@ foreach ($dayKeys as $index => $key) {
     }
 
     .seller-analytics-card {
-        background: rgba(20, 30, 45, 0.65);
-        border: 1px solid rgba(210, 180, 140, 0.22);
-        border-radius: 20px;
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 16px;
         padding: 20px;
-        box-shadow: 0 18px 38px rgba(0, 0, 0, 0.22);
+        box-shadow: 0 2px 10px rgba(17, 24, 39, 0.05);
     }
 
     .seller-analytics-card h3 {
         margin: 0;
         font-size: 1.05rem;
-        color: #fefae0;
+        color: #111827;
         font-weight: 700;
     }
 
     .seller-analytics-subtitle {
         margin-top: 6px;
-        color: rgba(254, 250, 224, 0.7);
+        color: #6b7280;
         font-size: 0.82rem;
     }
 
@@ -187,24 +187,25 @@ foreach ($dayKeys as $index => $key) {
     }
 
     .seller-kpi {
-        background: rgba(11, 22, 34, 0.78);
-        border: 1px solid rgba(254, 250, 224, 0.12);
-        border-radius: 14px;
+        background: #f3f9f5;
+        border: 1px solid #d1e7da;
+        border-radius: 12px;
         padding: 12px;
     }
 
     .seller-kpi-label {
-        color: rgba(254, 250, 224, 0.68);
+        color: #4b5563;
         font-size: 0.72rem;
+        font-weight: 600;
         text-transform: uppercase;
         letter-spacing: 0.05em;
     }
 
     .seller-kpi-value {
-        margin-top: 8px;
+        margin-top: 6px;
         font-size: 1.2rem;
-        font-weight: 700;
-        color: #fefae0;
+        font-weight: 800;
+        color: #134e35;
     }
 
     .seller-funnel {
@@ -222,27 +223,28 @@ foreach ($dayKeys as $index => $key) {
 
     .seller-funnel-label,
     .seller-funnel-value {
-        color: rgba(254, 250, 224, 0.85);
+        color: #374151;
         font-size: 0.8rem;
+        font-weight: 600;
     }
 
     .seller-funnel-track {
         height: 10px;
         border-radius: 999px;
-        background: rgba(254, 250, 224, 0.1);
+        background: #e5e7eb;
         overflow: hidden;
     }
 
     .seller-funnel-bar {
         height: 100%;
         border-radius: 999px;
-        background: linear-gradient(90deg, #d2b48c, #c9a86c);
+        background: linear-gradient(90deg, #186a48, #228b5b);
     }
 
     .seller-line-chart-wrap {
         margin-top: 14px;
-        background: rgba(11, 22, 34, 0.78);
-        border: 1px solid rgba(254, 250, 224, 0.12);
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
         border-radius: 14px;
         padding: 12px;
     }
@@ -251,7 +253,7 @@ foreach ($dayKeys as $index => $key) {
         display: flex;
         gap: 16px;
         font-size: 0.78rem;
-        color: rgba(254, 250, 224, 0.8);
+        color: #4b5563;
         margin-bottom: 8px;
     }
 
@@ -264,11 +266,11 @@ foreach ($dayKeys as $index => $key) {
     }
 
     .seller-line-dot.inquiries {
-        background: #d2b48c;
+        background: #186a48;
     }
 
     .seller-line-dot.resolved {
-        background: #5fc9a8;
+        background: #22c55e;
     }
 
     .seller-line-axis {
@@ -279,7 +281,7 @@ foreach ($dayKeys as $index => $key) {
     }
 
     .seller-line-axis span {
-        color: rgba(254, 250, 224, 0.66);
+        color: #6b7280;
         font-size: 0.7rem;
         text-align: center;
     }
@@ -294,12 +296,12 @@ foreach ($dayKeys as $index => $key) {
     .seller-response-main .value {
         font-size: 2rem;
         font-weight: 800;
-        color: #fefae0;
+        color: #134e35;
         line-height: 1;
     }
 
     .seller-response-main .meta {
-        color: rgba(254, 250, 224, 0.72);
+        color: #6b7280;
         font-size: 0.82rem;
     }
 

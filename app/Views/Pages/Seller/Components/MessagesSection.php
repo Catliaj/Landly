@@ -11,12 +11,13 @@
 
         #section-messages .messages-list,
         #section-messages .message-chat {
-            background: linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
-            border: 1px solid rgba(149, 213, 178, 0.15);
-            border-radius: 20px;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
             overflow: hidden;
             min-width: 0;
             min-height: 0;
+            box-shadow: 0 2px 10px rgba(17, 24, 39, 0.04);
         }
 
         #section-messages .messages-list {
@@ -94,12 +95,14 @@
         #section-messages .message-avatar {
             width: 44px;
             height: 44px;
+            min-width: 44px;
             border-radius: 50%;
-            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            background: #e7f3ec;
+            border: 1px solid #b7dcc6;
             display: grid;
             place-items: center;
             font-weight: 700;
-            color: var(--green-900);
+            color: #134e35;
             flex-shrink: 0;
             overflow: hidden;
         }
@@ -281,20 +284,21 @@
         }
 
         #section-messages .chat-message.received .chat-bubble {
-            background: rgba(255, 255, 255, 0.1);
-            color: var(--cream-100);
+            background: #f3f4f6;
+            color: #111827;
+            border: 1px solid #e5e7eb;
             border-bottom-left-radius: 4px;
         }
 
         #section-messages .chat-message.sent .chat-bubble {
-            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
-            color: var(--green-900);
+            background: #186a48;
+            color: #ffffff;
             border-bottom-right-radius: 4px;
         }
 
         #section-messages .chat-time {
             font-size: 0.7rem;
-            color: rgba(254, 250, 224, 0.4);
+            color: #6b7280;
             margin-top: 5px;
         }
 
@@ -305,51 +309,54 @@
         #section-messages .chat-input {
             display: flex;
             gap: 12px;
-            padding: 18px 20px 20px;
-            border-top: 1px solid rgba(149, 213, 178, 0.1);
+            padding: 16px 20px;
+            border-top: 1px solid #e5e7eb;
             position: sticky;
             bottom: 0;
-            background: linear-gradient(180deg, rgba(15, 40, 24, 0.92), rgba(13, 40, 24, 0.98));
+            background: #ffffff;
         }
 
         #section-messages .chat-input input {
             flex: 1;
-            padding: 14px 20px;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(149, 213, 178, 0.2);
+            padding: 12px 18px;
+            background: #f9fafb;
+            border: 1px solid #d1d5db;
             border-radius: 30px;
-            color: var(--cream-100);
+            color: #111827;
             font-size: 0.9rem;
             outline: none;
             min-width: 0;
         }
 
         #section-messages .chat-input input:focus {
-            border-color: var(--accent);
+            border-color: #186a48;
+            background: #ffffff;
         }
 
         #section-messages .chat-send-btn {
-            width: 48px;
-            height: 48px;
+            width: 46px;
+            height: 46px;
             border-radius: 50%;
-            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            background: #186a48;
+            color: #ffffff;
             border: none;
             display: grid;
             place-items: center;
             cursor: pointer;
-            transition: all 0.3s ease;
+            transition: all 0.2s ease;
             flex-shrink: 0;
         }
 
         #section-messages .chat-send-btn:hover {
+            background: #134e35;
             transform: scale(1.05);
-            box-shadow: 0 5px 20px rgba(149, 213, 178, 0.4);
+            box-shadow: 0 5px 16px rgba(24, 106, 72, 0.28);
         }
 
         #section-messages .chat-send-btn svg {
             width: 20px;
             height: 20px;
-            stroke: var(--green-900);
+            stroke: #ffffff;
             stroke-width: 2;
             fill: none;
         }

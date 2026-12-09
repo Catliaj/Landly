@@ -2889,21 +2889,27 @@ $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JS
         }
 
         .chatbot.open {
-            width: 320px;
+            width: 350px;
         }
 
         .chatbot-toggle {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: var(--cream-100);
-            border: 1px solid var(--accent);
-            border-radius: 18px;
-            padding: 10px 12px;
-            color: var(--green-900);
-            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+            background: #134e35;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 999px;
+            padding: 10px 14px;
+            color: #ffffff;
+            box-shadow: 0 12px 28px rgba(17, 24, 39, 0.22);
             cursor: pointer;
             gap: 10px;
+            transition: border-radius 0.2s ease, background 0.2s ease;
+        }
+
+        .chatbot.open .chatbot-toggle {
+            border-radius: 16px 16px 0 0;
+            padding: 13px 16px;
         }
 
         .chatbot-header {
@@ -2922,41 +2928,50 @@ $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JS
             display: none;
         }
 
-        .chatbot-header {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
         .chatbot-icon {
-            width: 34px;
-            height: 34px;
+            position: relative;
+            width: 36px;
+            height: 36px;
             border-radius: 50%;
-            background: var(--accent);
+            background: rgba(255, 255, 255, 0.16);
             display: flex;
             align-items: center;
             justify-content: center;
-            color: var(--green-900);
-            font-size: 1.1rem;
-            box-shadow: inset 0 0 0 1px rgba(0,0,0,.08);
+            color: #ffffff;
+            font-size: 1.15rem;
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+        }
+
+        .chatbot-icon::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #22c55e;
+            border: 2px solid #134e35;
         }
 
         .chatbot-title {
             display: flex;
             flex-direction: column;
             font-size: 0.84rem;
-            line-height: 1.1;
-            color: var(--green-900);
+            line-height: 1.2;
+            color: #ffffff;
         }
 
         .chatbot-title strong {
-            font-size: 0.93rem;
-            line-height: 1.1;
+            font-size: 0.95rem;
+            font-weight: 700;
+            line-height: 1.15;
+            color: #ffffff;
         }
 
         .chatbot-title span {
             font-size: 0.74rem;
-            color: rgba(13, 40, 24, 0.8);
+            color: rgba(255, 255, 255, 0.78);
         }
 
         .chatbot-toggle h4 {
@@ -2967,11 +2982,20 @@ $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JS
 
         .chatbot-close {
             display: none;
-            background: transparent;
+            background: rgba(255, 255, 255, 0.14);
             border: none;
-            font-size: 1rem;
-            color: var(--green-900);
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+            color: #ffffff;
             cursor: pointer;
+        }
+
+        .chatbot-close:hover {
+            background: rgba(255, 255, 255, 0.24);
         }
 
         .chatbot.open .chatbot-close {
@@ -2979,26 +3003,20 @@ $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JS
         }
 
         .chatbot-footer {
-            display: block;
-            text-align: center;
-            font-size: 0.72rem;
-            color: rgba(13, 40, 24, 0.75);
-            padding: 6px 0 5px;
-            text-transform: uppercase;
-            font-weight: 600;
-            letter-spacing: 0.6px;
+            display: none;
         }
 
         .chatbot-content {
             display: none;
             flex-direction: column;
-            background: var(--cream-100);
-            border: 1px solid var(--accent);
-            border-radius: 18px;
-            margin-top: 8px;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-top: none;
+            border-radius: 0 0 18px 18px;
+            margin-top: 0;
             overflow: hidden;
-            height: 400px;
-            box-shadow: 0 10px 22px rgba(0,0,0,0.2);
+            height: 430px;
+            box-shadow: 0 18px 36px rgba(17, 24, 39, 0.22);
         }
 
         .chatbot-content.active {
@@ -3007,55 +3025,78 @@ $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JS
 
         .chatbot-messages {
             flex: 1;
-            padding: 10px;
+            padding: 14px;
             overflow-y: auto;
             display: flex;
             flex-direction: column;
-            gap: 8px;
-            background: #faf4df;
+            gap: 10px;
+            background: #f5f7f6;
         }
 
         .chatbot-message {
-            padding: 9px 11px;
-            border-radius: 12px;
-            max-width: 80%;
-            line-height: 1.3;
+            padding: 10px 13px;
+            border-radius: 14px;
+            max-width: 85%;
+            font-size: 0.87rem;
+            line-height: 1.45;
+            box-shadow: 0 1px 2px rgba(17, 24, 39, 0.05);
         }
 
         .chatbot-message.user {
-            background: #d2b48c;
-            color: #0f1b1b;
+            background: #1f7a52;
+            color: #ffffff;
             align-self: flex-end;
+            border-bottom-right-radius: 4px;
         }
 
         .chatbot-message.bot {
-            background: #ece4d4;
-            color: #1c3e3a;
+            background: #ffffff;
+            color: #111827;
+            border: 1px solid #e5e7eb;
             align-self: flex-start;
+            border-bottom-left-radius: 4px;
         }
 
         .chatbot-input-wrap {
             display: flex;
-            border-top: 1px solid rgba(0,0,0,.12);
+            align-items: center;
+            gap: 8px;
+            padding: 10px 12px;
+            background: #ffffff;
+            border-top: 1px solid #e5e7eb;
         }
 
         .chatbot-input {
             flex: 1;
-            border: none;
-            padding: 10px;
-            font-size: 0.9rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 999px;
+            padding: 9px 14px;
+            font-size: 0.88rem;
             outline: none;
-            background: #fbf7ec;
-            color: #1f3f3a;
+            background: #f9fafb;
+            color: #111827;
+            transition: border-color 0.2s ease, background 0.2s ease;
+        }
+
+        .chatbot-input:focus {
+            border-color: #186a48;
+            background: #ffffff;
         }
 
         .chatbot-send {
-            background: var(--green-700);
-            color: var(--cream-100);
+            background: #186a48;
+            color: #ffffff;
             border: none;
-            padding: 10px 12px;
+            border-radius: 999px;
+            padding: 9px 15px;
+            font-size: 0.84rem;
             cursor: pointer;
             font-weight: 600;
+            transition: background 0.2s ease;
+        }
+
+        .chatbot-send:hover {
+            background: #134e35;
         }
 
         .chatbot-send:disabled {
@@ -3065,25 +3106,328 @@ $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JS
 
         .chatbot-listing-card {
             margin: 6px 0;
-            padding: 8px;
-            background: #fbf7ec;
-            border-radius: 8px;
+            padding: 10px;
+            background: #ffffff;
+            border-radius: 12px;
             cursor: pointer;
-            border: 1px solid rgba(0,0,0,.1);
+            border: 1px solid #e5e7eb;
+            color: #111827;
             transition: all 0.2s ease;
         }
 
         .chatbot-listing-card:hover {
-            box-shadow: 0 4px 8px rgba(0,0,0,.15);
+            border-color: #186a48;
+            box-shadow: 0 6px 14px rgba(19, 78, 53, 0.12);
             transform: translateY(-2px);
         }
 
         .chatbot-listing-card img {
             width: 100%;
-            height: 80px;
+            height: 88px;
             object-fit: cover;
-            border-radius: 6px;
-            margin-bottom: 6px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        /* === LANDLY LIGHT & EMERALD THEME OVERRIDE (Matches Landing Page) === */
+        :root {
+            --green-900: #134e35;
+            --green-800: #165b3e;
+            --green-700: #186a48;
+            --green-600: #1f7a52;
+            --cream-100: #111827;
+            --cream-200: #374151;
+            --accent: #186a48;
+            --accent-dark: #134e35;
+            --text-dark: #111827;
+        }
+
+        body {
+            background-color: #f7f9f8 !important;
+            color: #111827 !important;
+        }
+
+        body::before {
+            display: none !important;
+        }
+
+        .sidebar {
+            background: #ffffff !important;
+            border-right: 1px solid #e5e7eb !important;
+            color: #111827 !important;
+            box-shadow: 2px 0 12px rgba(17, 24, 39, 0.03);
+        }
+
+        .sidebar.offcanvas {
+            color: #111827 !important;
+        }
+
+        .sidebar .btn-close {
+            filter: none !important;
+        }
+
+        .sidebar-header,
+        .sidebar .offcanvas-header,
+        .user-profile {
+            border-bottom: 1px solid #e5e7eb !important;
+        }
+
+        .brand-logo-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 1.3rem;
+            color: #111827;
+            letter-spacing: -0.02em;
+        }
+
+        .brand-logo-svg {
+            width: 28px;
+            height: 28px;
+            flex-shrink: 0;
+        }
+
+        .brand-subtitle {
+            color: #186a48 !important;
+            font-weight: 600;
+            font-size: 0.68rem !important;
+        }
+
+        .user-avatar {
+            width: 44px !important;
+            height: 44px !important;
+            min-width: 44px !important;
+            flex-shrink: 0 !important;
+            border-radius: 50% !important;
+            background: #e7f3ec !important;
+            color: #134e35 !important;
+            border: 1px solid #b7dcc6;
+        }
+
+        .user-details {
+            min-width: 0;
+        }
+
+        .user-details h4 {
+            color: #111827 !important;
+            margin-bottom: 4px;
+        }
+
+        .user-details span {
+            color: #6b7280 !important;
+        }
+
+        .member-badge {
+            background: #f3f9f5 !important;
+            color: #134e35 !important;
+            border: 1px solid #b7dcc6 !important;
+        }
+
+        .nav-section-title {
+            color: #6b7280 !important;
+        }
+
+        .nav-item {
+            color: #374151 !important;
+            border-radius: 10px !important;
+            font-weight: 500;
+        }
+
+        .nav-item:hover {
+            background: #f3f9f5 !important;
+            color: #134e35 !important;
+        }
+
+        .nav-item.active {
+            background: #e7f3ec !important;
+            color: #134e35 !important;
+            font-weight: 700 !important;
+            border-left: 3px solid #186a48 !important;
+        }
+
+        .nav-item svg {
+            stroke: currentColor !important;
+        }
+
+        .nav-badge {
+            background: #186a48 !important;
+            color: #ffffff !important;
+        }
+
+        .sidebar-footer {
+            border-top: 1px solid #e5e7eb !important;
+        }
+
+        .logout-btn {
+            background: #fef2f2 !important;
+            color: #b91c1c !important;
+            border: 1px solid #fecaca !important;
+        }
+
+        .logout-btn:hover {
+            background: #fee2e2 !important;
+        }
+
+        .main-content {
+            background: #f7f9f8 !important;
+            color: #111827 !important;
+        }
+
+        .mobile-topbar {
+            background: #ffffff !important;
+            border-bottom: 1px solid #e5e7eb !important;
+        }
+
+        .mobile-topbar-brand,
+        .mobile-menu-btn {
+            color: #111827 !important;
+        }
+
+        .page-title h1 {
+            font-family: "Inter", system-ui, sans-serif !important;
+            font-style: normal !important;
+            font-weight: 800 !important;
+            color: #111827 !important;
+            letter-spacing: -0.025em;
+        }
+
+        .page-title p {
+            color: #6b7280 !important;
+        }
+
+        .notification-btn {
+            background: #ffffff !important;
+            border: 1px solid #e5e7eb !important;
+            color: #374151 !important;
+            box-shadow: 0 1px 3px rgba(17, 24, 39, 0.06);
+        }
+
+        .notification-btn:hover {
+            border-color: #186a48 !important;
+            color: #134e35 !important;
+        }
+
+        .notification-dropdown {
+            background: #ffffff !important;
+            border: 1px solid #e5e7eb !important;
+            color: #111827 !important;
+            box-shadow: 0 14px 30px rgba(17, 24, 39, 0.14) !important;
+        }
+
+        .notification-dropdown-header {
+            border-bottom: 1px solid #e5e7eb !important;
+        }
+
+        .notification-dropdown-title {
+            color: #111827 !important;
+        }
+
+        .browse-results-count {
+            color: #374151 !important;
+            font-weight: 600;
+        }
+
+        .browse-location-note {
+            color: #6b7280 !important;
+        }
+
+        .listing-card {
+            background: #ffffff !important;
+            border: 1px solid #e5e7eb !important;
+            box-shadow: 0 2px 10px rgba(17, 24, 39, 0.05) !important;
+        }
+
+        .listing-card-title {
+            color: #111827 !important;
+        }
+
+        .listing-card-location {
+            color: #6b7280 !important;
+        }
+
+        .listing-card-detail {
+            background: #f3f9f5 !important;
+            color: #134e35 !important;
+            border: 1px solid #d1e7da !important;
+        }
+
+        .listing-card-detail strong {
+            color: #134e35 !important;
+        }
+
+        .listing-card-price {
+            color: #134e35 !important;
+        }
+
+        .listing-card-seller {
+            color: #4b5563 !important;
+        }
+
+        .seller-avatar {
+            background: #e7f3ec !important;
+            color: #134e35 !important;
+        }
+
+        .listing-card-action {
+            background: rgba(255, 255, 255, 0.92) !important;
+            color: #134e35 !important;
+            border: 1px solid #e5e7eb !important;
+        }
+
+        .listing-card-action.saved {
+            background: #ef4444 !important;
+            color: #ffffff !important;
+            border-color: #ef4444 !important;
+        }
+
+        .btn-primary {
+            background: #186a48 !important;
+            color: #ffffff !important;
+            border-color: #186a48 !important;
+        }
+
+        .btn-primary:hover {
+            background: #134e35 !important;
+        }
+
+        .btn-secondary {
+            background: #ffffff !important;
+            color: #374151 !important;
+            border: 1px solid #d1d5db !important;
+        }
+
+        .stat-card,
+        .dashboard-card,
+        .table-card,
+        .profile-card,
+        .inquiries-card,
+        .messages-container,
+        .empty-state {
+            background: #ffffff !important;
+            border: 1px solid #e5e7eb !important;
+            color: #111827 !important;
+        }
+
+        .property-modal,
+        .modal-content,
+        .advanced-filter-panel {
+            background: #ffffff !important;
+            color: #111827 !important;
+            border: 1px solid #e5e7eb !important;
+        }
+
+        .advanced-filter-title,
+        .advanced-filter-close,
+        .advanced-filter-group label {
+            color: #111827 !important;
+        }
+
+        .advanced-filter-group input,
+        .advanced-filter-group select {
+            background: #f9fafb !important;
+            color: #111827 !important;
+            border: 1px solid #d1d5db !important;
         }
 
     </style>
@@ -3094,7 +3438,10 @@ $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JS
         <aside class="sidebar offcanvas offcanvas-lg offcanvas-start" id="buyerSidebar" tabindex="-1" aria-labelledby="buyerSidebarLabel">
             <div class="offcanvas-header d-lg-none">
                 <a href="<?= base_url('/') ?>" class="brand" id="buyerSidebarLabel">
-                    <div class="brand-badge"><img src="<?= base_url('Logo.jpg') ?>" alt="Landly" class="brand-logo"></div>
+                    <div class="brand-logo-wrap">
+                        <svg class="brand-logo-svg" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 4H13V25H30V32H6V4Z" fill="#134E35"/><path d="M15 4H21V18H30V23H15V4Z" fill="#228B5B"/></svg>
+                        <span>Landly</span>
+                    </div>
                     <div class="brand-subtitle">Buyer Portal</div>
                 </a>
                 <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" data-bs-target="#buyerSidebar" aria-label="Close"></button>
@@ -3102,7 +3449,10 @@ $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JS
 
             <div class="sidebar-header d-none d-lg-block">
                 <a href="<?= base_url('/') ?>" class="brand">
-                    <div class="brand-badge"><img src="<?= base_url('Logo.jpg') ?>" alt="Landly" class="brand-logo"></div>
+                    <div class="brand-logo-wrap">
+                        <svg class="brand-logo-svg" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 4H13V25H30V32H6V4Z" fill="#134E35"/><path d="M15 4H21V18H30V23H15V4Z" fill="#228B5B"/></svg>
+                        <span>Landly</span>
+                    </div>
                     <div class="brand-subtitle">Buyer Portal</div>
                 </a>
             </div>
@@ -3119,8 +3469,6 @@ $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JS
                         </div>
                         <div class="user-details">
                             <h4><?= esc((string) ($userProfile['full_name'] ?? 'Buyer')) ?></h4>
-                            <span><?= esc((string) ($userProfile['email'] ?? 'N/A')) ?></span>
-                            <br>
                             <div class="member-badge <?= esc((string) ($userProfile['status_class'] ?? 'inactive')) ?>">
                                 <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" fill="none" stroke-width="2">
                                     <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>

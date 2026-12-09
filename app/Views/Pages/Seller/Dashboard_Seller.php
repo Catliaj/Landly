@@ -2331,6 +2331,257 @@ $userProfile = $userProfile ?? [
             font-size: 0.9rem;
             margin-bottom: 20px;
         }
+        /* === LANDLY LIGHT & EMERALD THEME OVERRIDE (Matches Landing Page & Buyer Portal) === */
+        :root {
+            --green-900: #134e35;
+            --green-800: #165b3e;
+            --green-700: #186a48;
+            --green-600: #1f7a52;
+            --cream-100: #111827;
+            --cream-200: #374151;
+            --accent: #186a48;
+            --accent-dark: #134e35;
+            --text-dark: #111827;
+        }
+
+        body {
+            background-color: #f7f9f8 !important;
+            color: #111827 !important;
+        }
+
+        body::before {
+            display: none !important;
+        }
+
+        .sidebar {
+            background: #ffffff !important;
+            border-right: 1px solid #e5e7eb !important;
+            color: #111827 !important;
+            box-shadow: 2px 0 12px rgba(17, 24, 39, 0.03);
+        }
+
+        .sidebar.offcanvas {
+            color: #111827 !important;
+        }
+
+        .sidebar .btn-close {
+            filter: none !important;
+        }
+
+        .sidebar-header,
+        .sidebar .offcanvas-header,
+        .user-profile {
+            border-bottom: 1px solid #e5e7eb !important;
+        }
+
+        .brand-logo-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 1.3rem;
+            color: #111827;
+            letter-spacing: -0.02em;
+        }
+
+        .brand-logo-svg {
+            width: 28px;
+            height: 28px;
+            flex-shrink: 0;
+        }
+
+        .brand-subtitle {
+            color: #186a48 !important;
+            font-weight: 600;
+            font-size: 0.68rem !important;
+        }
+
+        .user-avatar {
+            width: 44px !important;
+            height: 44px !important;
+            min-width: 44px !important;
+            flex-shrink: 0 !important;
+            border-radius: 50% !important;
+            background: #e7f3ec !important;
+            color: #134e35 !important;
+            border: 1px solid #b7dcc6;
+        }
+
+        .user-details {
+            min-width: 0;
+        }
+
+        .user-details h4 {
+            color: #111827 !important;
+            margin-bottom: 4px;
+        }
+
+        .user-details span {
+            color: #6b7280 !important;
+        }
+
+        .verification-badge {
+            background: #f3f9f5 !important;
+            color: #134e35 !important;
+            border: 1px solid #b7dcc6 !important;
+        }
+
+        .nav-section-title {
+            color: #6b7280 !important;
+        }
+
+        .nav-item {
+            color: #374151 !important;
+            border-radius: 10px !important;
+            font-weight: 500;
+        }
+
+        .nav-item:hover {
+            background: #f3f9f5 !important;
+            color: #134e35 !important;
+        }
+
+        .nav-item.active {
+            background: #e7f3ec !important;
+            color: #134e35 !important;
+            font-weight: 700 !important;
+            border-left: 3px solid #186a48 !important;
+        }
+
+        .nav-item svg {
+            stroke: currentColor !important;
+        }
+
+        .nav-badge {
+            background: #186a48 !important;
+            color: #ffffff !important;
+        }
+
+        .sidebar-footer {
+            border-top: 1px solid #e5e7eb !important;
+        }
+
+        .logout-btn {
+            background: #fef2f2 !important;
+            color: #b91c1c !important;
+            border: 1px solid #fecaca !important;
+        }
+
+        .logout-btn:hover {
+            background: #fee2e2 !important;
+        }
+
+        .main-content {
+            background: #f7f9f8 !important;
+            color: #111827 !important;
+        }
+
+        .mobile-topbar {
+            background: #ffffff !important;
+            border-bottom: 1px solid #e5e7eb !important;
+        }
+
+        .mobile-topbar-brand,
+        .mobile-menu-btn {
+            color: #111827 !important;
+        }
+
+        .page-title h1 {
+            font-family: "Inter", system-ui, sans-serif !important;
+            font-style: normal !important;
+            font-weight: 800 !important;
+            color: #111827 !important;
+            letter-spacing: -0.025em;
+        }
+
+        .page-title p {
+            color: #6b7280 !important;
+        }
+
+        .notification-btn {
+            background: #ffffff !important;
+            border: 1px solid #e5e7eb !important;
+            color: #374151 !important;
+            box-shadow: 0 1px 3px rgba(17, 24, 39, 0.06);
+        }
+
+        .notification-dropdown {
+            background: #ffffff !important;
+            border: 1px solid #e5e7eb !important;
+            color: #111827 !important;
+            box-shadow: 0 14px 30px rgba(17, 24, 39, 0.14) !important;
+        }
+
+        .stat-card,
+        .dashboard-card,
+        .table-card,
+        .listing-card,
+        .inquiries-card,
+        .verification-card,
+        .upload-card,
+        .form-card,
+        .empty-state,
+        .modal-content {
+            background: #ffffff !important;
+            border: 1px solid #e5e7eb !important;
+            color: #111827 !important;
+            box-shadow: 0 2px 10px rgba(17, 24, 39, 0.04) !important;
+        }
+
+        .stat-value,
+        .listing-card-title,
+        .listing-card-price,
+        .card-header h3,
+        .section-header h2,
+        .section-header h3,
+        .form-section-title {
+            color: #111827 !important;
+        }
+
+        .stat-label,
+        .listing-card-location,
+        .listing-card-meta,
+        .text-muted {
+            color: #6b7280 !important;
+        }
+
+        .btn-primary {
+            background: #186a48 !important;
+            color: #ffffff !important;
+            border-color: #186a48 !important;
+        }
+
+        .btn-primary:hover {
+            background: #134e35 !important;
+        }
+
+        .btn-secondary {
+            background: #ffffff !important;
+            color: #374151 !important;
+            border: 1px solid #d1d5db !important;
+        }
+
+        .main-content input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+        .main-content select,
+        .main-content textarea {
+            background: #f9fafb !important;
+            color: #111827 !important;
+            border: 1px solid #d1d5db !important;
+        }
+
+        .main-content label {
+            color: #374151 !important;
+        }
+
+        table th {
+            color: #6b7280 !important;
+            border-bottom: 1px solid #e5e7eb !important;
+        }
+
+        table td {
+            color: #111827 !important;
+            border-bottom: 1px solid #f1f5f9 !important;
+        }
     </style>
 </head>
 <body>
@@ -2339,7 +2590,10 @@ $userProfile = $userProfile ?? [
         <aside class="sidebar offcanvas offcanvas-lg offcanvas-start" id="sellerSidebar" tabindex="-1" aria-labelledby="sellerSidebarLabel">
             <div class="offcanvas-header d-lg-none">
                 <a href="<?= base_url('/') ?>" class="brand" id="sellerSidebarLabel">
-                    <div class="brand-badge"><img src="<?= base_url('Logo.jpg') ?>" alt="Landly" class="brand-logo"></div>
+                    <div class="brand-logo-wrap">
+                        <svg class="brand-logo-svg" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 4H13V25H30V32H6V4Z" fill="#134E35"/><path d="M15 4H21V18H30V23H15V4Z" fill="#228B5B"/></svg>
+                        <span>Landly</span>
+                    </div>
                     <div class="brand-subtitle">Seller Portal</div>
                 </a>
                 <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" data-bs-target="#sellerSidebar" aria-label="Close"></button>
@@ -2347,7 +2601,10 @@ $userProfile = $userProfile ?? [
 
             <div class="sidebar-header d-none d-lg-block">
                 <a href="<?= base_url('/') ?>" class="brand">
-                    <div class="brand-badge"><img src="<?= base_url('Logo.jpg') ?>" alt="Landly" class="brand-logo"></div>
+                    <div class="brand-logo-wrap">
+                        <svg class="brand-logo-svg" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 4H13V25H30V32H6V4Z" fill="#134E35"/><path d="M15 4H21V18H30V23H15V4Z" fill="#228B5B"/></svg>
+                        <span>Landly</span>
+                    </div>
                     <div class="brand-subtitle">Seller Portal</div>
                 </a>
             </div>
@@ -2364,7 +2621,6 @@ $userProfile = $userProfile ?? [
                         </div>
                         <div class="user-details">
                             <h4><?= esc((string) ($userProfile['full_name'] ?? 'Seller')) ?></h4>
-                            <span><?= esc((string) ($userProfile['email'] ?? 'N/A')) ?> • <?= esc((string) ($userProfile['account_status_label'] ?? 'Inactive Seller')) ?></span>
                             <div class="verification-badge <?= esc((string) ($userProfile['verification_class'] ?? 'pending')) ?>">
                                 <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" fill="none" stroke-width="2">
                                     <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>

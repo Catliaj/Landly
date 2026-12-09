@@ -1026,6 +1026,528 @@
 				font-size: 0.95rem;
 			}
 		}
+		/* === LANDLY LIGHT & EMERALD THEME OVERRIDE === */
+		body {
+			background:
+				linear-gradient(135deg, rgba(13, 35, 25, 0.86) 0%, rgba(17, 24, 39, 0.88) 100%),
+				url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat fixed !important;
+			color: #111827 !important;
+		}
+
+		body.is-modal-embed {
+			background: transparent !important;
+			padding: 0 !important;
+			margin: 0 !important;
+			height: 100vh !important;
+			overflow: hidden !important;
+		}
+
+		body.is-modal-embed .auth-container {
+			width: 100% !important;
+			max-width: 100% !important;
+			height: 100vh !important;
+			min-height: 100vh !important;
+			border: none !important;
+			border-radius: 24px !important;
+			box-shadow: none !important;
+		}
+
+		body.is-modal-embed #toolbarContainer {
+			display: none !important;
+		}
+
+		.auth-container {
+			background: #ffffff !important;
+			border: 1px solid #e5e7eb;
+			border-radius: 24px !important;
+			box-shadow: 0 24px 60px rgba(17, 24, 39, 0.1) !important;
+		}
+
+		.info-panel {
+			background:
+				linear-gradient(135deg, rgba(19, 78, 53, 0.88) 0%, rgba(24, 106, 72, 0.78) 100%),
+				url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=80') !important;
+			background-size: cover !important;
+			background-position: center !important;
+		}
+
+		.info-panel h1,
+		.info-panel h2 {
+			font-family: "Inter", system-ui, sans-serif !important;
+			font-style: normal !important;
+			font-weight: 800 !important;
+			letter-spacing: -0.025em;
+			color: #ffffff !important;
+		}
+
+		.info-panel p,
+		.info-panel .tagline,
+		.info-panel .feature-item {
+			color: rgba(255, 255, 255, 0.9) !important;
+		}
+
+		.auth-brand-wrap {
+			display: inline-flex;
+			align-items: center;
+			gap: 10px;
+			font-weight: 800;
+			font-size: 1.45rem;
+			color: #ffffff;
+			letter-spacing: -0.02em;
+			margin-bottom: 18px;
+		}
+
+		.auth-brand-svg {
+			width: 32px;
+			height: 32px;
+			flex-shrink: 0;
+		}
+
+		.back-home-btn,
+		.back-link {
+			border-color: rgba(255, 255, 255, 0.4) !important;
+			background: rgba(255, 255, 255, 0.12) !important;
+			color: #ffffff !important;
+		}
+
+		.back-home-btn:hover,
+		.back-link:hover {
+			background: rgba(255, 255, 255, 0.22) !important;
+		}
+
+		.form-panel {
+			background: #ffffff !important;
+			color: #111827 !important;
+		}
+
+		.form-header h2,
+		.form-panel h2 {
+			font-family: "Inter", system-ui, sans-serif !important;
+			font-style: normal !important;
+			font-weight: 800 !important;
+			color: #111827 !important;
+		}
+
+		.form-header p,
+		.form-panel p,
+		.switch-text {
+			color: #6b7280 !important;
+		}
+
+		.form-group label,
+		.form-label {
+			color: #374151 !important;
+			font-weight: 600 !important;
+		}
+
+		.form-group input,
+		.form-group select,
+		.form-control,
+		.form-select {
+			background: #f9fafb !important;
+			border: 1px solid #d1d5db !important;
+			color: #111827 !important;
+			border-radius: 10px !important;
+		}
+
+		.form-group input:focus,
+		.form-group select:focus,
+		.form-control:focus,
+		.form-select:focus {
+			background: #ffffff !important;
+			border-color: #186a48 !important;
+			box-shadow: 0 0 0 3px rgba(24, 106, 72, 0.14) !important;
+		}
+
+		.submit-btn,
+		.btn-auth,
+		.btn-primary {
+			background: #186a48 !important;
+			color: #ffffff !important;
+			border-color: #186a48 !important;
+			border-radius: 10px !important;
+			font-weight: 600 !important;
+		}
+
+		.submit-btn:hover,
+		.btn-auth:hover,
+		.btn-primary:hover {
+			background: #134e35 !important;
+		}
+
+		.role-btn.active,
+		.role-tab.active {
+			background: #186a48 !important;
+			color: #ffffff !important;
+			border-color: #186a48 !important;
+		}
+
+		.switch-link,
+		.switch-text a {
+			color: #186a48 !important;
+			font-weight: 600 !important;
+		}
+
+		/* === SLIDING OVERLAY & COMPACT UNIFIED SIGNUP === */
+		.sliding-overlay {
+			background:
+				linear-gradient(135deg, rgba(19, 78, 53, 0.94) 0%, rgba(24, 106, 72, 0.88) 100%),
+				url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=80') center/cover no-repeat !important;
+			overflow: hidden !important;
+		}
+
+		.sliding-overlay h2 {
+			font-family: "Inter", system-ui, sans-serif !important;
+			font-style: normal !important;
+			font-weight: 800 !important;
+			color: #ffffff !important;
+			letter-spacing: -0.025em;
+		}
+
+		.sliding-overlay p {
+			color: rgba(255, 255, 255, 0.88) !important;
+		}
+
+		.sliding-overlay .overlay-btn {
+			background: #ffffff !important;
+			color: #134e35 !important;
+			border: 2px solid #ffffff !important;
+			font-weight: 700 !important;
+			border-radius: 999px !important;
+			padding: 11px 28px !important;
+		}
+
+		.sliding-overlay .overlay-btn:hover {
+			background: #e7f3ec !important;
+		}
+
+		.signup-form {
+			padding: 0 !important;
+			justify-content: center !important;
+			overflow: visible !important;
+		}
+
+		.auth-container.signup-mode .form-panel {
+			padding: 0 !important;
+			align-items: flex-start !important;
+			justify-content: center !important;
+			overflow-y: auto !important;
+			max-height: 100% !important;
+			scrollbar-width: thin;
+			scrollbar-color: #cbd5e1 transparent;
+		}
+
+		.auth-container.signup-mode .form-container {
+			max-width: 490px !important;
+			width: 100% !important;
+			padding: 26px 32px 28px !important;
+			margin: auto 0 !important;
+		}
+
+		.auth-container.signup-mode .form-wrapper {
+			min-height: 0 !important;
+		}
+
+		.signup-form .form-header {
+			margin-bottom: 14px !important;
+		}
+
+		.signup-form .form-header h2 {
+			font-size: 1.5rem !important;
+			margin-bottom: 4px !important;
+		}
+
+		.signup-form .form-group {
+			margin-bottom: 10px !important;
+		}
+
+		.signup-form .form-group label {
+			font-size: 0.78rem !important;
+			margin-bottom: 4px !important;
+		}
+
+		.signup-form .form-group input,
+		.signup-form .form-group select {
+			padding: 9px 12px !important;
+			font-size: 0.85rem !important;
+		}
+
+		.signup-form .form-row {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			gap: 10px;
+		}
+
+		.signup-form-inner {
+			overflow: visible !important;
+			max-height: none !important;
+			padding-right: 0 !important;
+		}
+
+		.seller-only-requirements {
+			display: none;
+			margin-top: 4px;
+			padding: 10px 12px;
+			border-radius: 10px;
+			background: #f3f9f5;
+			border: 1px solid #b7dcc6;
+		}
+
+		.seller-only-requirements.is-visible {
+			display: block;
+		}
+
+		.seller-req-title {
+			font-size: 0.76rem;
+			font-weight: 700;
+			color: #134e35;
+			margin-bottom: 6px;
+			text-transform: uppercase;
+			letter-spacing: 0.04em;
+		}
+
+		/* === MOCKUP-MATCHED LEFT OVERLAY & DROPZONE SIGNUP === */
+		.sliding-overlay {
+			align-items: flex-start !important;
+			text-align: left !important;
+			justify-content: space-between !important;
+			padding: 44px 42px !important;
+		}
+
+		.overlay-top-brand {
+			display: inline-flex;
+			align-items: center;
+			gap: 10px;
+			font-weight: 800;
+			font-size: 1.25rem;
+			color: #ffffff;
+		}
+
+		.overlay-mid h2 {
+			font-size: 2rem !important;
+			line-height: 1.18 !important;
+			margin-bottom: 12px !important;
+		}
+
+		.overlay-mid p {
+			font-size: 0.92rem !important;
+			line-height: 1.55 !important;
+			margin-bottom: 22px !important;
+		}
+
+		.overlay-checks {
+			display: flex;
+			flex-direction: column;
+			gap: 11px;
+		}
+
+		.overlay-check-item {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			font-size: 0.88rem;
+			color: rgba(255, 255, 255, 0.94);
+			font-weight: 500;
+		}
+
+		.overlay-check-item svg {
+			width: 18px;
+			height: 18px;
+			stroke: #95d5b2;
+			fill: none;
+			stroke-width: 2;
+			flex-shrink: 0;
+		}
+
+		.overlay-bottom {
+			width: 100%;
+			padding-top: 18px;
+			border-top: 1px solid rgba(255, 255, 255, 0.18);
+		}
+
+		.overlay-bottom span {
+			display: block;
+			font-size: 0.84rem;
+			color: rgba(255, 255, 255, 0.85);
+			margin-bottom: 10px;
+		}
+
+		.sliding-overlay .overlay-btn {
+			background: rgba(255, 255, 255, 0.08) !important;
+			color: #ffffff !important;
+			border: 1.5px solid rgba(255, 255, 255, 0.45) !important;
+			border-radius: 9px !important;
+			padding: 8px 20px !important;
+			font-size: 0.86rem !important;
+			font-weight: 600 !important;
+		}
+
+		.sliding-overlay .overlay-btn:hover {
+			background: #ffffff !important;
+			color: #134e35 !important;
+		}
+
+		/* Segmented Role Switcher */
+		.role-pill-switcher {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			gap: 6px;
+			padding: 4px;
+			background: #f3f4f6;
+			border: 1px solid #e5e7eb;
+			border-radius: 10px;
+			margin-bottom: 12px;
+		}
+
+		.role-pill-btn {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 6px;
+			padding: 8px 10px;
+			border-radius: 8px;
+			border: none;
+			background: transparent;
+			color: #374151;
+			font-size: 0.8rem;
+			font-weight: 700;
+			cursor: pointer;
+			white-space: nowrap;
+			transition: all 0.18s ease;
+		}
+
+		.role-pill-btn .role-pill-sub {
+			font-size: 0.7rem;
+			font-weight: 500;
+			padding: 2px 7px;
+			border-radius: 999px;
+			background: #e5e7eb;
+			color: #4b5563;
+		}
+
+		.role-pill-btn.active {
+			background: #186a48;
+			color: #ffffff;
+			box-shadow: 0 2px 6px rgba(19, 78, 53, 0.25);
+		}
+
+		.role-pill-btn.active .role-pill-sub {
+			background: rgba(0, 0, 0, 0.22);
+			color: #e7f3ec;
+		}
+
+		/* Phone Prefix + Password Eye */
+		.phone-prefix-wrap {
+			display: flex;
+			align-items: center;
+			background: #f9fafb;
+			border: 1px solid #d1d5db;
+			border-radius: 10px;
+			overflow: hidden;
+		}
+
+		.phone-prefix-wrap:focus-within {
+			border-color: #186a48;
+			background: #ffffff;
+			box-shadow: 0 0 0 3px rgba(24, 106, 72, 0.14);
+		}
+
+		.phone-prefix {
+			padding: 9px 10px;
+			background: #f3f4f6;
+			border-right: 1px solid #d1d5db;
+			font-size: 0.84rem;
+			font-weight: 600;
+			color: #374151;
+		}
+
+		.phone-prefix-wrap input {
+			border: none !important;
+			background: transparent !important;
+			box-shadow: none !important;
+			flex: 1;
+			min-width: 0;
+		}
+
+		.password-wrap {
+			position: relative;
+		}
+
+		.password-wrap input {
+			padding-right: 38px !important;
+		}
+
+		.password-eye-btn {
+			position: absolute;
+			right: 10px;
+			top: 50%;
+			transform: translateY(-50%);
+			background: transparent;
+			border: none;
+			color: #6b7280;
+			cursor: pointer;
+			padding: 4px;
+			display: inline-flex;
+		}
+
+		.field-hint {
+			font-size: 0.72rem;
+			color: #6b7280;
+			margin-top: 3px;
+		}
+
+		/* Dashed Upload Dropzones */
+		.dropzone-card {
+			position: relative;
+			border: 1.5px dashed #d1d5db;
+			border-radius: 10px;
+			background: #fafafa;
+			padding: 12px 10px;
+			text-align: center;
+			cursor: pointer;
+			transition: border-color 0.2s ease, background 0.2s ease;
+		}
+
+		.dropzone-card:hover,
+		.dropzone-card.has-file {
+			border-color: #186a48;
+			background: #f3f9f5;
+		}
+
+		.dropzone-card input[type="file"] {
+			position: absolute;
+			inset: 0;
+			opacity: 0;
+			cursor: pointer;
+			width: 100%;
+			height: 100%;
+		}
+
+		.dropzone-icon {
+			width: 24px;
+			height: 24px;
+			margin: 0 auto 4px;
+			color: #4b5563;
+		}
+
+		.dropzone-label {
+			font-size: 0.76rem;
+			font-weight: 600;
+			color: #111827;
+		}
+
+		.dropzone-label span {
+			color: #186a48;
+		}
+
+		.dropzone-sub {
+			font-size: 0.68rem;
+			color: #6b7280;
+			margin-top: 2px;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
 	</style>
 </head>
 <body>
@@ -1033,7 +1555,10 @@
 		<!-- Left Panel - Info -->
 		<div class="info-panel">
 			<div class="brand">
-				<div class="brand-badge"><img src="<?= base_url('Logo.jpg') ?>" alt="Landly" class="brand-logo"></div>
+				<div class="auth-brand-wrap">
+					<svg class="auth-brand-svg" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 4H13V25H30V32H6V4Z" fill="#FFFFFF"/><path d="M15 4H21V18H30V23H15V4Z" fill="#95D5B2"/></svg>
+					<span>Landly</span>
+				</div>
 			</div>
 			<h1>Secure your place in the premium land marketplace.</h1>
 			<p class="tagline">Join verified buyers and sellers to access exclusive land deals, advanced mapping tools, and secure transactions.</p>
@@ -1061,9 +1586,34 @@
 
 		<!-- Sliding Overlay (moves from right half to left half in signup mode) -->
 		<div class="sliding-overlay">
-			<h2>Already have an account?</h2>
-			<p>Sign in to access your portfolio, saved listings, and secure document vault.</p>
-			<button class="overlay-btn" id="switchToLogin">Sign In</button>
+			<div class="overlay-top-brand">
+				<svg class="auth-brand-svg" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 4H13V25H30V32H6V4Z" fill="#FFFFFF"/><path d="M15 4H21V18H30V23H15V4Z" fill="#95D5B2"/></svg>
+				<span>Landly</span>
+			</div>
+
+			<div class="overlay-mid">
+				<h2>Join the Nasugbu Land Marketplace</h2>
+				<p>Your trusted platform for verified agricultural, residential, and coastal properties in Batangas.</p>
+				<div class="overlay-checks">
+					<div class="overlay-check-item">
+						<svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+						<span>Verified Land Titles &amp; Mapping</span>
+					</div>
+					<div class="overlay-check-item">
+						<svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+						<span>Direct Buyer-Seller Transactions</span>
+					</div>
+					<div class="overlay-check-item">
+						<svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+						<span>Secure Document Vault &amp; KYC</span>
+					</div>
+				</div>
+			</div>
+
+			<div class="overlay-bottom">
+				<span>Already have an account?</span>
+				<button class="overlay-btn" id="switchToLogin" type="button">Sign In</button>
+			</div>
 		</div>
 
 		<!-- Right Panel - Forms -->
@@ -1100,18 +1650,15 @@
 					<div class="signup-form">
 						<div class="form-header">
 							<h2>Create account</h2>
-							<p>Join the premium land marketplace today</p>
+							<p>Join the Nasugbu land marketplace</p>
 						</div>
 
-						<!-- Role Toggle -->
-						<div class="role-toggle">
-							<button type="button" class="role-btn active" data-role="buyer" id="buyerRoleBtn">
-								<svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-								Buyer
+						<div class="role-pill-switcher">
+							<button type="button" class="role-pill-btn active" data-role="buyer" id="buyerPillBtn">
+								Buyer <span class="role-pill-sub">Browse &amp; Inquire</span>
 							</button>
-							<button type="button" class="role-btn" data-role="seller" id="sellerRoleBtn">
-								<svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
-								Seller
+							<button type="button" class="role-pill-btn" data-role="seller" id="sellerPillBtn">
+								Seller <span class="role-pill-sub">List &amp; Verify Land</span>
 							</button>
 						</div>
 
@@ -1120,156 +1667,80 @@
 							<?= csrf_field() ?>
 							<input type="hidden" name="role" id="selectedRole" value="buyer" />
 
-							<!-- Buyer Fields -->
-							<div class="buyer-fields active" id="buyerFields">
-								<div class="form-row">
-									<div class="form-group">
-										<label for="buyer-firstname">First Name <span style="color:#e74c3c">*</span></label>
-										<input id="buyer-firstname" name="first_name" type="text" placeholder="Juan" required />
-									</div>
-									<div class="form-group">
-										<label for="buyer-lastname">Last Name <span style="color:#e74c3c">*</span></label>
-										<input id="buyer-lastname" name="last_name" type="text" placeholder="Dela Cruz" required />
-									</div>
+							<div class="form-row">
+								<div class="form-group">
+									<label for="signup-firstname">First Name <span style="color:#e74c3c">*</span></label>
+									<input id="signup-firstname" name="first_name" type="text" placeholder="Juan" required />
 								</div>
 								<div class="form-group">
-									<label for="buyer-email">Email Address <span style="color:#e74c3c">*</span></label>
-									<input id="buyer-email" name="email" type="email" placeholder="you@example.com" required />
+									<label for="signup-lastname">Last Name <span style="color:#e74c3c">*</span></label>
+									<input id="signup-lastname" name="last_name" type="text" placeholder="Dela Cruz" required />
 								</div>
-								<div class="form-group">
-									<label for="buyer-phone">Phone Number <span style="color:#e74c3c">*</span></label>
-									<input id="buyer-phone" name="phone" type="tel" placeholder="+63 9XX XXX XXXX" required />
-								</div>
-								<div class="form-group">
-									<label for="buyer-password">Password <span style="color:#e74c3c">*</span></label>
-									<input id="buyer-password" name="password" type="password" placeholder="Create a strong password" required />
-								</div>
-								<div class="form-group">
-									<label>Profile Image</label>
-									<div class="profile-upload">
-										<div class="profile-preview" id="buyerProfilePreview">
-											<svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-										</div>
-										<div class="profile-upload-btn">
-											<label for="buyer-profile-img">
-												<svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-												Upload Photo
-											</label>
-											<input type="file" id="buyer-profile-img" name="profile_image" accept="image/*" />
-											<span>JPG, PNG up to 5MB</span>
-										</div>
-									</div>
-								</div>
-
-								<!-- Buyer Verification Section -->
-								<div class="verification-section">
-									<div class="verification-header">
-										<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-										<h4>Identity Verification</h4>
-										<span>For account security</span>
-									</div>
-									<div class="upload-item">
-										<div class="upload-label">
-											Valid ID <span class="required">*</span>
-										</div>
-										<div class="file-upload" id="buyerValidIdUpload">
-											<input type="file" id="buyer-valid-id" name="valid_id" accept="image/*,.pdf" required />
-											<div class="file-upload-icon">
-												<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" ry="2"></rect><line x1="7" y1="8" x2="7" y2="8"></line><line x1="7" y1="12" x2="17" y2="12"></line><line x1="7" y1="16" x2="13" y2="16"></line></svg>
-											</div>
-											<p><span>Click to upload</span> or drag and drop</p>
-											<p class="file-upload-hint">Government-issued ID (Passport, Driver's License, etc.)</p>
-										</div>
-									</div>
-								</div>
-
-								<button class="btn btn-primary" type="submit" style="margin-top: 20px;">Create Buyer Account</button>
 							</div>
 
-							<!-- Seller Fields -->
-							<div class="seller-fields" id="sellerFields">
-								<div class="form-row">
-									<div class="form-group">
-										<label for="seller-firstname">First Name <span style="color:#e74c3c">*</span></label>
-										<input id="seller-firstname" name="first_name" type="text" placeholder="Juan" required />
-									</div>
-									<div class="form-group">
-										<label for="seller-lastname">Last Name <span style="color:#e74c3c">*</span></label>
-										<input id="seller-lastname" name="last_name" type="text" placeholder="Dela Cruz" required />
-									</div>
+							<div class="form-row">
+								<div class="form-group">
+									<label for="signup-email">Email Address <span style="color:#e74c3c">*</span></label>
+									<input id="signup-email" name="email" type="email" placeholder="juan.delacruz@example.com" required />
 								</div>
 								<div class="form-group">
-									<label for="seller-email">Email Address <span style="color:#e74c3c">*</span></label>
-									<input id="seller-email" name="email" type="email" placeholder="you@example.com" required />
-								</div>
-								<div class="form-group">
-									<label for="seller-phone">Phone Number <span style="color:#e74c3c">*</span></label>
-									<input id="seller-phone" name="phone" type="tel" placeholder="+63 9XX XXX XXXX" required />
-								</div>
-								<div class="form-group">
-									<label for="seller-password">Password <span style="color:#e74c3c">*</span></label>
-									<input id="seller-password" name="password" type="password" placeholder="Create a strong password" required />
-								</div>
-								<div class="form-group">
-									<label>Profile Picture</label>
-									<div class="profile-upload">
-										<div class="profile-preview" id="sellerProfilePreview">
-											<svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-										</div>
-										<div class="profile-upload-btn">
-											<label for="seller-profile-img">
-												<svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-												Upload Photo
-											</label>
-											<input type="file" id="seller-profile-img" name="profile_image" accept="image/*" />
-											<span>JPG, PNG up to 5MB</span>
-										</div>
+									<label for="signup-phone">Phone Number <span style="color:#e74c3c">*</span></label>
+									<div class="phone-prefix-wrap">
+										<span class="phone-prefix">+63</span>
+										<input id="signup-phone" name="phone" type="tel" placeholder="917 123 4567" required />
 									</div>
 								</div>
-
-								<!-- Seller Verification Section -->
-								<div class="verification-section">
-									<div class="verification-header">
-										<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-										<h4>Seller Verification</h4>
-										<span>For trusted seller badge</span>
-									</div>
-
-									<div class="upload-item">
-										<div class="upload-label">
-											Valid ID <span class="required">*</span>
-										</div>
-										<div class="file-upload" id="validIdUpload">
-											<input type="file" id="seller-valid-id" name="valid_id" accept="image/*,.pdf" required />
-											<div class="file-upload-icon">
-												<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" ry="2"></rect><line x1="7" y1="8" x2="7" y2="8"></line><line x1="7" y1="12" x2="17" y2="12"></line><line x1="7" y1="16" x2="13" y2="16"></line></svg>
-											</div>
-											<p><span>Click to upload</span> or drag and drop</p>
-											<p class="file-upload-hint">Government-issued ID (Passport, Driver's License, etc.)</p>
-										</div>
-									</div>
-
-									<div class="upload-item">
-										<div class="upload-label">
-											Selfie With ID <span class="required">*</span>
-										</div>
-										<div class="file-upload" id="selfieUpload">
-											<input type="file" id="seller-selfie" name="selfie_with_id" accept="image/*,.pdf" required />
-											<div class="file-upload-icon">
-												<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-											</div>
-											<p><span>Click to upload</span> or drag and drop</p>
-											<p class="file-upload-hint">Any Government Valid ID</p>
-										</div>
-									</div>
-								</div>
-
-								<button class="btn btn-primary" type="submit" style="margin-top: 20px;">Create Seller Account</button>
 							</div>
+
+							<div class="form-group">
+								<label for="signup-password">Password <span style="color:#e74c3c">*</span></label>
+								<div class="password-wrap">
+									<input id="signup-password" name="password" type="password" placeholder="At least 8 characters" required />
+									<button type="button" class="password-eye-btn" id="toggleSignupPassword" aria-label="Toggle password visibility">
+										<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+									</button>
+								</div>
+								<div class="field-hint">At least 8 characters</div>
+							</div>
+
+							<div class="form-row">
+								<div class="form-group">
+									<label>Valid Government ID <span style="color:#e74c3c">*</span></label>
+									<div class="dropzone-card" id="validIdDropzone">
+										<input id="signup-valid-id" name="valid_id" type="file" accept="image/*,.pdf" required />
+										<svg class="dropzone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+										<div class="dropzone-label">Drag &amp; drop or <span>browse file</span></div>
+										<div class="dropzone-sub" id="validIdFileLabel">PDF, JPG, PNG up to 5MB</div>
+									</div>
+								</div>
+								<div class="form-group">
+									<label>Profile Photo (Optional)</label>
+									<div class="dropzone-card" id="profilePhotoDropzone">
+										<input id="signup-profile-img" name="profile_image" type="file" accept="image/*" />
+										<svg class="dropzone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+										<div class="dropzone-label">Upload profile photo</div>
+										<div class="dropzone-sub" id="profileFileLabel">JPG, PNG up to 5MB</div>
+									</div>
+								</div>
+							</div>
+
+							<!-- Extra Seller Requirement (only shown when Seller is selected) -->
+							<div class="seller-only-requirements" id="sellerOnlyRequirements">
+								<div class="seller-req-title">Seller Verification Requirement</div>
+								<div class="form-group" style="margin-bottom:0 !important;">
+									<div class="dropzone-card" id="sellerSelfieDropzone" style="padding:8px 10px;">
+										<input id="seller-selfie" name="selfie_with_id" type="file" accept="image/*,.pdf" disabled />
+										<div class="dropzone-label">Selfie With Valid ID <span style="color:#e74c3c">*</span> — <span>browse file</span></div>
+										<div class="dropzone-sub" id="selfieFileLabel">Clear photo holding your government ID</div>
+									</div>
+								</div>
+							</div>
+
+							<button class="btn btn-primary" id="signupSubmitBtn" type="submit" style="margin-top: 8px;">Create Buyer Account</button>
 						</form>
 						</div>
 
-						<p class="switch-text">Already have an account? <a id="showLogin">Sign in</a></p>
+						<p class="switch-text" style="margin-top:8px;">Already have an account? <a id="showLogin">Sign in</a></p>
 					</div>
 				</div>
 			</div>
@@ -1283,11 +1754,12 @@
 		const showLogin = document.getElementById('showLogin');
 		const switchToLogin = document.getElementById('switchToLogin');
 
-		// Role toggle elements
-		const buyerRoleBtn = document.getElementById('buyerRoleBtn');
-		const sellerRoleBtn = document.getElementById('sellerRoleBtn');
-		const buyerFields = document.getElementById('buyerFields');
-		const sellerFields = document.getElementById('sellerFields');
+		// Role pill switcher elements
+		const buyerPillBtn = document.getElementById('buyerPillBtn');
+		const sellerPillBtn = document.getElementById('sellerPillBtn');
+		const sellerOnlyRequirements = document.getElementById('sellerOnlyRequirements');
+		const sellerSelfieInput = document.getElementById('seller-selfie');
+		const signupSubmitBtn = document.getElementById('signupSubmitBtn');
 		const selectedRole = document.getElementById('selectedRole');
 		const signupForm = document.getElementById('signupForm');
 		const loginForm = document.getElementById('loginForm');
@@ -1301,33 +1773,61 @@
 		}
 
 		function setRole(role) {
-			if (!buyerRoleBtn || !sellerRoleBtn || !buyerFields || !sellerFields || !selectedRole || !signupForm) {
+			if (!selectedRole || !signupForm) {
 				return;
 			}
 
 			const isSeller = role === 'seller';
-			const activeFields = isSeller ? sellerFields : buyerFields;
-			const inactiveFields = isSeller ? buyerFields : sellerFields;
-			const activeAction = isSeller ? '<?= base_url('auth/signup/seller') ?>' : '<?= base_url('auth/signup/buyer') ?>';
-
-			buyerRoleBtn.classList.toggle('active', !isSeller);
-			sellerRoleBtn.classList.toggle('active', isSeller);
-			buyerFields.classList.toggle('active', !isSeller);
-			sellerFields.classList.toggle('active', isSeller);
 			selectedRole.value = isSeller ? 'seller' : 'buyer';
-			signupForm.action = activeAction;
+			buyerPillBtn?.classList.toggle('active', !isSeller);
+			sellerPillBtn?.classList.toggle('active', isSeller);
+			signupForm.action = isSeller ? '<?= base_url('auth/signup/seller') ?>' : '<?= base_url('auth/signup/buyer') ?>';
 
-			inactiveFields.querySelectorAll('input').forEach((input) => {
-				input.disabled = true;
-			});
-
-			activeFields.querySelectorAll('input').forEach((input) => {
-				input.disabled = false;
-			});
+			if (sellerOnlyRequirements) {
+				sellerOnlyRequirements.classList.toggle('is-visible', isSeller);
+			}
+			if (sellerSelfieInput) {
+				sellerSelfieInput.disabled = !isSeller;
+				sellerSelfieInput.required = isSeller;
+			}
+			if (signupSubmitBtn) {
+				signupSubmitBtn.textContent = isSeller ? 'Create Seller Account' : 'Create Buyer Account';
+			}
 		}
 
-		// Check URL for signup mode parameter
+		buyerPillBtn?.addEventListener('click', () => setRole('buyer'));
+		sellerPillBtn?.addEventListener('click', () => setRole('seller'));
+
+		// Password visibility toggle
+		const toggleSignupPwBtn = document.getElementById('toggleSignupPassword');
+		const signupPwInput = document.getElementById('signup-password');
+		toggleSignupPwBtn?.addEventListener('click', () => {
+			if (!signupPwInput) return;
+			signupPwInput.type = signupPwInput.type === 'password' ? 'text' : 'password';
+		});
+
+		// Dropzone filename indicators
+		function bindDropzoneLabel(inputId, zoneId, labelId) {
+			const input = document.getElementById(inputId);
+			const zone = document.getElementById(zoneId);
+			const label = document.getElementById(labelId);
+			input?.addEventListener('change', () => {
+				const file = input.files && input.files[0];
+				if (file) {
+					zone?.classList.add('has-file');
+					if (label) label.textContent = file.name;
+				}
+			});
+		}
+		bindDropzoneLabel('signup-valid-id', 'validIdDropzone', 'validIdFileLabel');
+		bindDropzoneLabel('signup-profile-img', 'profilePhotoDropzone', 'profileFileLabel');
+		bindDropzoneLabel('seller-selfie', 'sellerSelfieDropzone', 'selfieFileLabel');
+
+		// Check URL for signup mode and modal embed parameters
 		const urlParams = new URLSearchParams(window.location.search);
+		if (urlParams.get('modal') === '1') {
+			document.body.classList.add('is-modal-embed');
+		}
 		setAuthMode(urlParams.get('mode') === 'signup' ? 'signup' : 'login');
 		setRole(selectedRole ? selectedRole.value : 'buyer');
 
@@ -1499,12 +1999,13 @@
 						await showGenericResult('success', options.successTitle, options.successText);
 
 						if (options.onSuccess === 'redirect') {
+							const targetWin = window.top || window;
 							if (response.redirected && response.url) {
-								window.location.href = response.url;
+								targetWin.location.href = response.url;
 								return;
 							}
 
-							window.location.href = '<?= base_url('/') ?>';
+							targetWin.location.href = '<?= base_url('/') ?>';
 							return;
 						}
 

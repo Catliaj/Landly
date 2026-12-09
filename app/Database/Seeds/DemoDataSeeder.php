@@ -88,7 +88,7 @@ class DemoDataSeeder extends Seeder
     private function seedUsers(): array
     {
         $rows = [];
-        $password = password_hash('Password123!', PASSWORD_DEFAULT);
+        $password = password_hash('password', PASSWORD_DEFAULT);
 
         $rows[] = [
             'first_name' => 'Landly',
