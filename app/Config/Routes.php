@@ -21,13 +21,28 @@ $routes->group('seller', function ($routes) {
 
     // Dashboard route
     $routes->get('dashboard', 'Seller\DashboardController::index');
+    $routes->get('listings', 'Seller\DashboardController::listings');
+    $routes->get('messages', 'Seller\DashboardController::messages');
+    $routes->get('listings/add', 'Seller\DashboardController::addListing');
+    $routes->get('add-listing', 'Seller\DashboardController::addListing');
     $routes->get('sidebar-counts', 'Seller\DashboardController::sidebarCounts');
     $routes->get('dashboard-section', 'Seller\DashboardController::dashboardSection');
+
+    // Seller Messages Deal Workflow endpoints
+    $routes->post('messages/send-specs', 'Messages\SellerWorkflowController::sendSpecs');
+    $routes->post('messages/propose-tripping', 'Messages\SellerWorkflowController::proposeTripping');
+    $routes->post('messages/respond-tripping', 'Messages\SellerWorkflowController::respondTripping');
+    $routes->post('messages/request-reservation', 'Messages\SellerWorkflowController::requestReservation');
+    $routes->post('messages/confirm-reservation', 'Messages\SellerWorkflowController::confirmReservation');
+    $routes->post('messages/mark-sold', 'Messages\SellerWorkflowController::markSold');
+    $routes->post('messages/reject-lead', 'Messages\SellerWorkflowController::rejectLead');
 
     // Land listing CRUD routes for sellers
     $routes->post('listings', 'Seller\LandListingCRUDController::createLandListing');
     $routes->get('listings/(:num)', 'Seller\LandListingCRUDController::readLandListing/$1');
     $routes->put('listings/(:num)', 'Seller\LandListingCRUDController::updateLandListing/$1');
+    $routes->post('listings/update/(:num)', 'Seller\LandListingCRUDController::updateLandListing/$1');
+    $routes->post('listings/request-reverification/(:num)', 'Seller\LandListingCRUDController::requestReverification/$1');
     $routes->delete('listings/(:num)', 'Seller\LandListingCRUDController::deleteLandListing/$1');
 });
 
@@ -41,6 +56,10 @@ $routes->group('buyer', function ($routes) {
     $routes->get('profile', 'Buyer\BuyerProfileController::index');
     $routes->get('profile/(:num)', 'Buyer\BuyerProfileController::show/$1');
     $routes->post('profile', 'Buyer\BuyerProfileController::store');
+    $routes->post('profile/update', 'Buyer\BuyerProfileController::update');
+    $routes->post('profile/upload-photo', 'Buyer\BuyerProfileController::uploadPhoto');
+    $routes->post('profile/delete-photo', 'Buyer\BuyerProfileController::deletePhoto');
+    $routes->post('profile/upload-id', 'Buyer\BuyerProfileController::uploadId');
     $routes->put('profile/(:num)', 'Buyer\BuyerProfileController::update/$1');
     $routes->delete('profile/(:num)', 'Buyer\BuyerProfileController::delete/$1');
     $routes->post('profile/reset', 'Buyer\BuyerProfileController::delete');

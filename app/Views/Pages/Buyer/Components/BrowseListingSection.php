@@ -651,7 +651,25 @@ $browseFilterOptions = $browseFilterOptions ?? [
                             <div class="listing-card-detail"><strong><?= esc((string) ($listing['document_status_label'] ?? 'Documents Pending')) ?></strong></div>
                         </div>
                         <div class="listing-card-footer">
-                            <span class="listing-card-price"><?= esc((string) ($listing['price_label'] ?? '₱0.00')) ?></span>
+                            <?php
+                            $bPct = isset($listing['price_change_percent']) ? (float) $listing['price_change_percent'] : 0.0;
+                            $bPrev = (string) ($listing['previous_price_label'] ?? '');
+                            $bUpdated = (string) ($listing['price_updated_at'] ?? '');
+                            $bRecent = $bPct != 0.0 && ($bUpdated === '' || strtotime($bUpdated) >= strtotime('-14 days'));
+                            ?>
+                            <div>
+                                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                                    <span class="listing-card-price"><?= esc((string) ($listing['price_label'] ?? '₱0.00')) ?></span>
+                                    <?php if ($bRecent && $bPct < 0): ?>
+                                        <span style="padding:2px 7px;border-radius:999px;background:#dcfce7;color:#14532d;font-size:0.7rem;font-weight:800;"><?= abs($bPct) ?>% OFF</span>
+                                    <?php elseif ($bRecent && $bPct > 0): ?>
+                                        <span style="padding:2px 7px;border-radius:999px;background:#fef3c7;color:#92400e;font-size:0.7rem;font-weight:800;">Price Up +<?= $bPct ?>%</span>
+                                    <?php endif; ?>
+                                </div>
+                                <?php if ($bRecent && $bPrev !== ''): ?>
+                                    <span style="font-size:0.74rem;color:#9ca3af;text-decoration:line-through;"><?= esc($bPrev) ?></span>
+                                <?php endif; ?>
+                            </div>
                             <div class="listing-card-seller">
                                 <span class="seller-avatar"><?= esc((string) ($listing['seller_initials'] ?? 'NA')) ?></span>
                                 <?= esc((string) ($listing['seller_name'] ?? 'Unknown Seller')) ?>
@@ -663,7 +681,7 @@ $browseFilterOptions = $browseFilterOptions ?? [
         <?php endif; ?>
     </div>
 
-    <div class="browse-pagination" id="browse-pagination" hidden></div>
+    <div class="buyer-pagination-bar" id="browse-pagination" hidden></div>
 
     <div class="advanced-filter-overlay" id="browse-advanced-filter-overlay" aria-hidden="true">
         <div class="advanced-filter-panel" role="dialog" aria-modal="true" aria-labelledby="browseAdvancedFilterTitle">

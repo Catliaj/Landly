@@ -35,6 +35,12 @@ class LandListings extends Model
         'listing_status',
         'is_verified_listing',
         'price',
+        'previous_price',
+        'price_change_percent',
+        'price_updated_at',
+        'reservation_fee',
+        'lot_lock_status',
+        'locked_by_buyer_id',
         'Latitude',
         'Longitude',
     ];

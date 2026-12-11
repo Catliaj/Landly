@@ -5,6 +5,7 @@
  */
 ?>
 
+<script src="<?= base_url('js/landly-modal.js') ?>"></script>
 <div class="admin-report-detail" style="padding: 30px; background: linear-gradient(135deg, #183127 0%, #234236 100%); min-height: 100vh;">
     <div style="max-width: 1000px; margin: 0 auto;">
         <!-- Back Button -->
@@ -284,15 +285,11 @@
 
             const data = await response.json();
             
-            if (typeof Swal !== 'undefined') {
-                await Swal.fire({
-                    icon: 'success',
+            if (window.LandlyModal) {
+                await window.LandlyModal.alert({
+                    variant: 'verify',
                     title: 'Report Updated',
-                    text: 'Report status has been updated successfully.',
-                    customClass: {
-                        popup: 'sweet-alert-popup',
-                        confirmButton: 'sweet-alert-button'
-                    }
+                    message: 'Report status has been updated successfully.',
                 });
             } else {
                 alert('Report updated successfully!');
@@ -302,11 +299,11 @@
             await loadReport();
         } catch (error) {
             console.error('Error updating report:', error);
-            if (typeof Swal !== 'undefined') {
-                await Swal.fire({
-                    icon: 'error',
+            if (window.LandlyModal) {
+                await window.LandlyModal.alert({
+                    variant: 'danger',
                     title: 'Error',
-                    text: 'Failed to update report. Please try again.'
+                    message: 'Failed to update report. Please try again.',
                 });
             } else {
                 alert('Failed to update report');
@@ -318,14 +315,35 @@
     }
 
     async function dismissReport() {
-        if (confirm('Are you sure you want to dismiss this report?')) {
+        const confirmed = window.LandlyModal
+            ? await window.LandlyModal.confirm({
+                variant: 'warning',
+                title: 'Dismiss Report?',
+                message: 'Are you sure you want to dismiss this report?',
+                confirmText: 'Dismiss Report',
+                cancelText: 'Cancel',
+            })
+            : confirm('Are you sure you want to dismiss this report?');
+
+        if (confirmed) {
             document.getElementById('statusSelect').value = 'dismissed';
             await saveReportUpdate();
         }
     }
 
     async function suspendReportWithTargets() {
-        if (!confirm('Are you sure you want to suspend this report?\n\nThis will:\n- Mark the report as Suspended\n- Suspend the reported user account\n- Suspend the listing (if applicable)\n\nThis action cannot be easily undone!')) {
+        const confirmed = window.LandlyModal
+            ? await window.LandlyModal.confirm({
+                variant: 'danger',
+                title: 'Suspend Report & Accounts?',
+                message: 'This will mark the report as Suspended, suspend the reported user account, and suspend the listing if applicable.',
+                notice: 'This action cannot be easily undone.',
+                confirmText: 'Suspend',
+                cancelText: 'Cancel',
+            })
+            : confirm('Are you sure you want to suspend this report?');
+
+        if (!confirmed) {
             return;
         }
 
@@ -350,19 +368,11 @@
 
             const data = await response.json();
             
-            if (typeof Swal !== 'undefined') {
-                await Swal.fire({
-                    icon: 'success',
+            if (window.LandlyModal) {
+                await window.LandlyModal.alert({
+                    variant: 'verify',
                     title: 'Report Suspended',
-                    html: 'The report has been suspended and the following actions were taken:<br><br>' +
-                          '✓ Report status updated to Suspended<br>' +
-                          '✓ Reported user account has been suspended<br>' +
-                          (currentReport.report_type === 'listing' ? '✓ Listing has been suspended<br>' : '') +
-                          '<br><small>All related parties have been notified of these actions.</small>',
-                    customClass: {
-                        popup: 'sweet-alert-popup',
-                        confirmButton: 'sweet-alert-button'
-                    }
+                    message: 'The report has been suspended, and the reported user account and listing (if applicable) have been suspended.',
                 });
             } else {
                 alert('Report suspended successfully!');
@@ -372,11 +382,11 @@
             await loadReport();
         } catch (error) {
             console.error('Error suspending report:', error);
-            if (typeof Swal !== 'undefined') {
-                await Swal.fire({
-                    icon: 'error',
+            if (window.LandlyModal) {
+                await window.LandlyModal.alert({
+                    variant: 'danger',
                     title: 'Error',
-                    text: 'Failed to suspend report. Please try again.'
+                    message: 'Failed to suspend report. Please try again.',
                 });
             } else {
                 alert('Failed to suspend report');

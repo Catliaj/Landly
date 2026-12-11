@@ -7,6 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&display=swap" rel="stylesheet">
+    <script src="<?= base_url('js/landly-modal.js') ?>"></script>
     <style>
         :root {
             --green-900: #0f1b1b;
@@ -189,7 +190,7 @@
                             <?= csrf_field() ?>
                             <button class="btn btn-danger" type="submit">✗ Reject</button>
                         </form>
-                        <form action="/admin/listings/<?= esc($listing['listing_id']) ?>/delete" method="post" style="display:inline" onsubmit="return confirm('Are you sure you want to delete this listing?')">
+                        <form action="/admin/listings/<?= esc($listing['listing_id']) ?>/delete" method="post" style="display:inline" onsubmit="event.preventDefault(); const form = this; window.LandlyModal ? window.LandlyModal.confirm({ variant: 'danger', title: 'Delete Property Listing?', message: 'Are you sure you want to delete this listing?', notice: 'This action cannot be undone.', confirmText: 'Delete Listing', cancelText: 'Cancel', onConfirm: () => form.submit() }) : (confirm('Are you sure you want to delete this listing?') && form.submit());">
                             <?= csrf_field() ?>
                             <button class="btn btn-warning" type="submit">🗑 Delete</button>
                         </form>

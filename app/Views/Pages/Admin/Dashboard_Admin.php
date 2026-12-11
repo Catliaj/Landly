@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="<?= base_url('js/landly-modal.js') ?>"></script>
     <style>
         :root {
             --green-900: #0d2818;
@@ -1370,51 +1370,64 @@
         }; 
 
         function hasSwal() {
-            return Boolean(window.Swal && typeof window.Swal.fire === 'function');
+            return Boolean(window.LandlyModal);
         }
 
-        function fireAppAlert(options = {}) {
-            if (!hasSwal()) {
-                return Promise.resolve(null);
+        async function fireAppAlert(options = {}) {
+            if (!window.LandlyModal) {
+                return null;
             }
 
-            const mergedCustomClass = {
-                ...(defaultAlertConfig.customClass || {}),
-                ...(options.customClass || {})
-            };
+            const icon = String(options.icon || '').toLowerCase();
+            const variant = icon === 'error'
+                ? 'danger'
+                : (icon === 'warning' ? 'warning' : 'verify');
 
-            return window.Swal.fire({
-                ...defaultAlertConfig,
-                ...options,
-                customClass: mergedCustomClass
+            if (options.showCancelButton) {
+                const confirmed = await window.LandlyModal.confirm({
+                    variant,
+                    title: options.title || 'Confirm Action',
+                    message: options.text || options.html || '',
+                    notice: options.notice || '',
+                    confirmText: options.confirmButtonText || 'Confirm',
+                    cancelText: options.cancelButtonText || 'Cancel',
+                });
+                return { isConfirmed: Boolean(confirmed) };
+            }
+
+            if (options.showConfirmButton === false) {
+                return null;
+            }
+
+            await window.LandlyModal.alert({
+                variant,
+                title: options.title || 'Notice',
+                message: options.text || options.html || '',
+                confirmText: options.confirmButtonText || 'OK',
             });
+            return { isConfirmed: true };
         }
 
         const logoutRedirectUrl = <?= json_encode(base_url('auth'), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
 
         async function confirmAdminLogout() {
-            if (!hasSwal()) {
-                const shouldLogout = window.confirm('Do you want to logout?');
-                if (shouldLogout) {
+            if (!window.LandlyModal) {
+                if (window.confirm('Log out of Landly?')) {
                     window.location.href = logoutRedirectUrl;
                 }
                 return;
             }
 
-            const result = await fireAppAlert({
-                icon: 'question',
-                title: 'Do you want to logout?',
-                text: 'You can log in again anytime.',
-                showCancelButton: true,
-                confirmButtonText: 'Yes',
-                cancelButtonText: 'No',
-                allowOutsideClick: true,
-                allowEscapeKey: true
+            await window.LandlyModal.confirm({
+                variant: 'danger',
+                title: 'Log out of Landly?',
+                message: 'You will need to sign in again to access the Admin Portal.',
+                confirmText: 'Log out',
+                cancelText: 'Stay signed in',
+                onConfirm: () => {
+                    window.location.href = logoutRedirectUrl;
+                },
             });
-
-            if (result && result.isConfirmed) {
-                window.location.href = logoutRedirectUrl;
-            }
         }
 
         const adminSectionStorageKey = 'adminDashboardActiveSection';
@@ -1858,126 +1871,84 @@
         }
 
         // Approve Listing Function
-        function approveListing(listingId, listingTitle) {
-            Swal.fire({
-                title: 'Approve Listing?',
-                html: `<p>Are you sure you want to approve <strong>${listingTitle}</strong>?</p>`,
-                icon: 'question',
-                showCancelButton: true,
-                confirmButtonText: 'Yes, Approve',
-                cancelButtonText: 'Cancel',
-                customClass: {
-                    popup: 'landly-swal',
-                    confirmButton: 'swal2-confirm',
-                    cancelButton: 'swal2-cancel'
-                }
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    // Send approval request
-                    fetch(`/admin/listings/${listingId}/approve`, {
+        async function approveListing(listingId, listingTitle) {
+            if (!window.LandlyModal) {
+                return;
+            }
+
+            await window.LandlyModal.confirm({
+                variant: 'verify',
+                title: 'Verify Property Listing?',
+                message: `Are you sure you want to verify the legal documents for ${listingTitle}? Once verified, the title status will be locked and made visible to all buyers on the marketplace.`,
+                notice: 'Once verified, Title Status and Location cannot be edited without admin re-approval.',
+                confirmText: 'Verify & Publish',
+                cancelText: 'Cancel',
+                onConfirm: async () => {
+                    const response = await fetch(`/admin/listings/${listingId}/approve`, {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
                             'X-Requested-With': 'XMLHttpRequest',
                             'X-CSRF-TOKEN': '<?php echo csrf_hash(); ?>'
                         }
-                    })
-                    .then(response => response.json())
-                    .then(data => {
-                        if (data.success) {
-                            Swal.fire({
-                                title: 'Approved!',
-                                text: 'Listing has been approved successfully.',
-                                icon: 'success',
-                                customClass: { popup: 'landly-swal' }
-                            }).then(() => {
-                                location.reload();
-                            });
-                        } else {
-                            Swal.fire({
-                                title: 'Error',
-                                text: data.message || 'Failed to approve listing.',
-                                icon: 'error',
-                                customClass: { popup: 'landly-swal' }
-                            });
-                        }
-                    })
-                    .catch(error => {
-                        Swal.fire({
-                            title: 'Error',
-                            text: 'An error occurred while approving the listing.',
-                            icon: 'error',
-                            customClass: { popup: 'landly-swal' }
-                        });
                     });
-                }
+                    const data = await response.json();
+                    if (data.success) {
+                        await window.LandlyModal.alert({
+                            variant: 'verify',
+                            title: 'Listing Verified',
+                            message: 'Listing has been verified and published to the marketplace.',
+                        });
+                        location.reload();
+                    } else {
+                        await window.LandlyModal.alert({
+                            variant: 'danger',
+                            title: 'Error',
+                            message: data.message || 'Failed to approve listing.',
+                        });
+                    }
+                },
             });
         }
 
         // Reject Listing Function
-        function rejectListing(listingId, listingTitle) {
-            Swal.fire({
+        async function rejectListing(listingId, listingTitle) {
+            if (!window.LandlyModal) {
+                return;
+            }
+
+            await window.LandlyModal.confirm({
+                variant: 'danger',
                 title: 'Reject Listing?',
-                html: `<p>Are you sure you want to reject <strong>${listingTitle}</strong>?</p>
-                       <textarea id="rejectReason" placeholder="Reason for rejection (optional)" style="width: 100%; padding: 10px; margin-top: 10px; border-radius: 8px; border: 1px solid rgba(149,213,178,.3); background: rgba(0,0,0,.3); color: var(--cream-100); min-height: 80px;"></textarea>`,
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonText: 'Yes, Reject',
-                cancelButtonText: 'Cancel',
-                customClass: {
-                    popup: 'landly-swal',
-                    confirmButton: 'swal2-deny',
-                    cancelButton: 'swal2-cancel'
-                },
-                didOpen: () => {
-                    // Focus on textarea
-                    setTimeout(() => {
-                        document.getElementById('rejectReason').focus();
-                    }, 100);
-                }
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    const reason = document.getElementById('rejectReason').value;
-                    
-                    // Send rejection request
-                    fetch(`/admin/listings/${listingId}/reject`, {
+                message: `Are you sure you want to reject ${listingTitle}? The seller will be notified to resubmit corrected documents.`,
+                confirmText: 'Yes, Reject',
+                cancelText: 'Cancel',
+                onConfirm: async () => {
+                    const response = await fetch(`/admin/listings/${listingId}/reject`, {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
                             'X-Requested-With': 'XMLHttpRequest',
                             'X-CSRF-TOKEN': '<?php echo csrf_hash(); ?>'
                         },
-                        body: JSON.stringify({ reason: reason })
-                    })
-                    .then(response => response.json())
-                    .then(data => {
-                        if (data.success) {
-                            Swal.fire({
-                                title: 'Rejected!',
-                                text: 'Listing has been rejected successfully.',
-                                icon: 'success',
-                                customClass: { popup: 'landly-swal' }
-                            }).then(() => {
-                                location.reload();
-                            });
-                        } else {
-                            Swal.fire({
-                                title: 'Error',
-                                text: data.message || 'Failed to reject listing.',
-                                icon: 'error',
-                                customClass: { popup: 'landly-swal' }
-                            });
-                        }
-                    })
-                    .catch(error => {
-                        Swal.fire({
-                            title: 'Error',
-                            text: 'An error occurred while rejecting the listing.',
-                            icon: 'error',
-                            customClass: { popup: 'landly-swal' }
-                        });
+                        body: JSON.stringify({ reason: '' })
                     });
-                }
+                    const data = await response.json();
+                    if (data.success) {
+                        await window.LandlyModal.alert({
+                            variant: 'verify',
+                            title: 'Listing Rejected',
+                            message: 'Listing has been rejected successfully.',
+                        });
+                        location.reload();
+                    } else {
+                        await window.LandlyModal.alert({
+                            variant: 'danger',
+                            title: 'Error',
+                            message: data.message || 'Failed to reject listing.',
+                        });
+                    }
+                },
             });
         }
 

@@ -24,8 +24,10 @@ $userProfile = $userProfile ?? [
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { corePlugins: { preflight: false } };</script>
+    <script src="<?= base_url('js/landly-modal.js') ?>"></script>
     <style>
         :root {
             --green-900: #0d2818;
@@ -2582,6 +2584,142 @@ $userProfile = $userProfile ?? [
             color: #111827 !important;
             border-bottom: 1px solid #f1f5f9 !important;
         }
+
+        /* === ALL SELLER BUTTONS & EMPTY STATES === */
+        .filter-btn {
+            background: #ffffff !important;
+            border: 1px solid #d1d5db !important;
+            color: #374151 !important;
+            font-weight: 600 !important;
+            border-radius: 999px !important;
+        }
+
+        .filter-btn:hover {
+            background: #f3f9f5 !important;
+            border-color: #186a48 !important;
+            color: #134e35 !important;
+        }
+
+        .filter-btn.active {
+            background: #186a48 !important;
+            border-color: #186a48 !important;
+            color: #ffffff !important;
+        }
+
+        .empty-state h3 {
+            color: #111827 !important;
+        }
+
+        .empty-state p {
+            color: #6b7280 !important;
+        }
+
+        .listing-card-action {
+            background: rgba(255, 255, 255, 0.95) !important;
+            border: 1px solid #d1d5db !important;
+            color: #134e35 !important;
+        }
+
+        .listing-card-action svg {
+            stroke: #134e35 !important;
+        }
+
+        .listing-card-action:hover {
+            background: #186a48 !important;
+            border-color: #186a48 !important;
+            color: #ffffff !important;
+        }
+
+        .listing-card-action:hover svg {
+            stroke: #ffffff !important;
+        }
+
+        .inquiry-btn {
+            font-weight: 600 !important;
+            border-radius: 9px !important;
+        }
+
+        .inquiry-btn.reply {
+            background: #186a48 !important;
+            color: #ffffff !important;
+            border: 1px solid #186a48 !important;
+        }
+
+        .inquiry-btn.reply:hover {
+            background: #134e35 !important;
+        }
+
+        .inquiry-btn.dismiss {
+            background: #ffffff !important;
+            color: #374151 !important;
+            border: 1px solid #d1d5db !important;
+        }
+
+        .inquiry-btn.dismiss:hover {
+            background: #f3f4f6 !important;
+        }
+
+        .seller-listing-modal-close,
+        .modal-close {
+            background: #f3f4f6 !important;
+            color: #374151 !important;
+            border: 1px solid #e5e7eb !important;
+        }
+
+        .seller-inquiry-status-btn {
+            background: #ffffff !important;
+            color: #134e35 !important;
+            border: 1px solid #b7dcc6 !important;
+            font-weight: 600 !important;
+        }
+
+        .seller-inquiry-status-btn:hover {
+            background: #e7f3ec !important;
+        }
+
+        .seller-performance-table th {
+            color: #6b7280 !important;
+        }
+
+        .seller-performance-table td {
+            color: #111827 !important;
+        }
+
+        /* === MOBILE OVERFLOW & HEADER CONTAINMENT === */
+        .dashboard-container,
+        .main-content,
+        .content-section {
+            min-width: 0 !important;
+            max-width: 100% !important;
+            overflow-x: hidden !important;
+        }
+
+        @media (max-width: 991.98px) {
+            .main-content {
+                margin-left: 0 !important;
+                width: 100% !important;
+                padding: 18px 16px 28px !important;
+            }
+            .top-bar {
+                flex-direction: column !important;
+                align-items: stretch !important;
+                text-align: left !important;
+                gap: 12px !important;
+            }
+            .page-title {
+                text-align: left !important;
+                width: 100% !important;
+            }
+            .top-actions {
+                width: 100% !important;
+                justify-content: flex-start !important;
+                flex-wrap: wrap !important;
+            }
+            #sellerDateRangeSelect {
+                flex: 1 1 100%;
+                max-width: 100%;
+            }
+        }
     </style>
 </head>
 <body>
@@ -2668,7 +2806,7 @@ $userProfile = $userProfile ?? [
                 </nav>
 
                 <div class="sidebar-footer">
-                    <button class="logout-btn" onclick="window.location.href='<?= base_url('/') ?>'">
+                    <button class="logout-btn" type="button" onclick="confirmSellerLogout()">
                         <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
                         Logout
                     </button>
@@ -2677,17 +2815,49 @@ $userProfile = $userProfile ?? [
         </aside>
 
         <!-- Main Content -->
-        <main class="main-content">
-            <!-- Top Bar -->
-            <div class="top-bar">
+        <main class="main-content pt-6">
+            <!-- Top Breadcrumb & Header -->
+            <div class="text-xs font-medium text-gray-500 mb-3 flex items-center gap-2">
+                <span>Seller Portal</span>
+                <span>/</span>
+                <span class="text-emerald-800 font-semibold" id="sellerBreadcrumbCurrent">Dashboard</span>
+            </div>
+
+            <div class="top-bar flex flex-wrap items-center justify-between gap-4 mb-6">
                 <div class="page-title">
-                    <h1 id="page-heading">Dashboard</h1>
-                    <p id="page-subheading">Welcome back! Here's what's happening with your listings.</p>
+                    <h1 id="page-heading" class="text-2xl sm:text-3xl font-extrabold text-gray-900 m-0">Dashboard</h1>
+                    <p id="page-subheading" class="text-sm text-gray-500 mt-1 mb-0">Welcome back! Here's what's happening with your listings.</p>
                 </div>
-                <div class="top-actions">
+                <div class="top-actions flex flex-wrap items-center gap-2.5">
                     <button class="mobile-menu-btn d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sellerSidebar" aria-controls="sellerSidebar" aria-label="Open menu">
                         <svg viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
                     </button>
+
+                    <div id="sellerDashboardHeaderControls" class="flex flex-wrap items-center gap-2.5">
+                        <select id="sellerDateRangeSelect" aria-label="Date range" class="px-3 py-2 text-xs font-semibold rounded-lg border border-gray-200 bg-white text-gray-700 shadow-sm cursor-pointer">
+                            <option value="7d" selected><?= date('M d', strtotime('-6 days')) ?> - <?= date('M d, Y') ?> (Last 7 Days)</option>
+                            <option value="30d">Last 30 Days</option>
+                        </select>
+
+                        <div class="relative">
+                            <button type="button" id="sellerHeaderFilterBtn" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 shadow-sm cursor-pointer">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
+                                <span id="sellerHeaderFilterLabel">Filter</span>
+                            </button>
+                            <div id="sellerDashboardFilterMenu" class="hidden absolute right-0 mt-2 w-52 bg-white border border-gray-200 rounded-xl shadow-lg p-2 z-50">
+                                <div class="px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-gray-400">Filter Dashboard</div>
+                                <button type="button" class="seller-dash-filter-opt w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold text-emerald-800 bg-emerald-50 border-0 cursor-pointer" data-dash-filter="all">All Properties</button>
+                                <button type="button" class="seller-dash-filter-opt w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-gray-700 hover:bg-gray-50 bg-transparent border-0 cursor-pointer" data-dash-filter="available">Active / Available</button>
+                                <button type="button" class="seller-dash-filter-opt w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-gray-700 hover:bg-gray-50 bg-transparent border-0 cursor-pointer" data-dash-filter="reserved">Reserved (Earnest Locked)</button>
+                                <button type="button" class="seller-dash-filter-opt w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-gray-700 hover:bg-gray-50 bg-transparent border-0 cursor-pointer" data-dash-filter="sold">Sold / Closed</button>
+                            </div>
+                        </div>
+
+                        <button type="button" id="sellerHeaderAddListingBtn" onclick="document.querySelector('.nav-item[data-section=&quot;add-listing&quot;]')?.click()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white border-0 shadow-sm cursor-pointer transition-colors">
+                            <span>+</span> Add Listing
+                        </button>
+                    </div>
+
                     <div class="notification-wrapper">
                         <button class="notification-btn" id="header-notification-btn" type="button" aria-label="Open notifications" aria-expanded="false">
                             <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
@@ -2708,13 +2878,13 @@ $userProfile = $userProfile ?? [
             </div>
 
             <!-- Dashboard Section -->
-            <?= view('Pages/Seller/Components/DashboardSection') ?>
+            <?= view('Pages/Seller/Components/DashboardSection', ['sellerListings' => $sellerListings ?? [], 'sellerInquiries' => $sellerInquiries ?? [], 'userProfile' => $userProfile ?? [], 'sellerExtras' => $sellerExtras ?? []]) ?>
 
             <!-- My Listings Section -->
-            <?= view('Pages/Seller/Components/ListingSection', ['sellerListings' => $sellerListings ?? [], 'listingCounts' => $listingCounts ?? []]) ?>
+            <?= view('Pages/Seller/Components/ListingSection', ['sellerListings' => $sellerListings ?? [], 'listingCounts' => $listingCounts ?? [], 'listingPagination' => $listingPagination ?? [], 'listingFilters' => $listingFilters ?? []]) ?>
 
             <!-- Add Listing Section -->
-            <?= view('Pages/Seller/Components/AddListingSection', ['geoapifyApiKey' => $geoapifyApiKey ?? '']) ?>
+            <?= view('Pages/Seller/Components/AddListingSection', ['geoapifyApiKey' => $geoapifyApiKey ?? '', 'userProfile' => $userProfile ?? []]) ?>
 
             <!-- Messages Section -->
             <?= view('Pages/Seller/Components/MessagesSection') ?>
@@ -2874,8 +3044,24 @@ $userProfile = $userProfile ?? [
         const sessionExpiredRedirectUrl = '<?= base_url('auth') ?>';
         let hasHandledSessionExpiry = false;
 
-        function hasSwalReady() {
-            return Boolean(window.Swal && typeof window.Swal.fire === 'function');
+        async function confirmSellerLogout() {
+            if (!window.LandlyModal) {
+                if (window.confirm('Log out of Landly?')) {
+                    window.location.href = '<?= base_url('logout') ?>';
+                }
+                return;
+            }
+
+            await window.LandlyModal.confirm({
+                variant: 'danger',
+                title: 'Log out of Landly?',
+                message: 'You will need to sign in again to manage your listings and buyer inquiries.',
+                confirmText: 'Log out',
+                cancelText: 'Stay signed in',
+                onConfirm: () => {
+                    window.location.href = '<?= base_url('logout') ?>';
+                },
+            });
         }
 
         async function handleSessionExpired() {
@@ -2887,14 +3073,12 @@ $userProfile = $userProfile ?? [
 
             const message = 'Your session has expired due to inactivity. Please sign in again to continue.';
 
-            if (hasSwalReady()) {
-                await window.Swal.fire({
-                    icon: 'warning',
+            if (window.LandlyModal) {
+                await window.LandlyModal.alert({
+                    variant: 'warning',
                     title: 'Session Expired',
-                    text: message,
-                    confirmButtonText: 'Go to Sign In',
-                    allowOutsideClick: false,
-                    allowEscapeKey: false
+                    message,
+                    confirmText: 'Go to Sign In',
                 });
             } else {
                 window.alert(message);
@@ -3319,10 +3503,28 @@ $userProfile = $userProfile ?? [
                 }
             });
 
-            // Update page title
+            // Update page title & dashboard-only header controls
             if (sectionInfo[sectionName]) {
                 pageHeading.textContent = sectionInfo[sectionName].title;
                 pageSubheading.textContent = sectionInfo[sectionName].subtitle;
+                const breadcrumb = document.getElementById('sellerBreadcrumbCurrent');
+                if (breadcrumb) {
+                    breadcrumb.textContent = sectionInfo[sectionName].title;
+                }
+            }
+
+            const dashHeaderControls = document.getElementById('sellerDashboardHeaderControls');
+            if (dashHeaderControls) {
+                dashHeaderControls.style.display = sectionName === 'dashboard' ? 'flex' : 'none';
+            }
+
+            const topBarEl = document.querySelector('.main-content > .top-bar');
+            const topBreadcrumbEl = document.getElementById('sellerBreadcrumbCurrent')?.parentElement;
+            if (topBarEl) {
+                topBarEl.style.display = sectionName === 'add-listing' ? 'none' : '';
+            }
+            if (topBreadcrumbEl) {
+                topBreadcrumbEl.style.display = sectionName === 'add-listing' ? 'none' : '';
             }
 
             try {
@@ -3346,6 +3548,43 @@ $userProfile = $userProfile ?? [
 
         window.showSection = showSection;
 
+        // Dashboard Header Filter Popover (filters in-place without leaving Dashboard)
+        const dashFilterBtn = document.getElementById('sellerHeaderFilterBtn');
+        const dashFilterMenu = document.getElementById('sellerDashboardFilterMenu');
+        const dashFilterLabel = document.getElementById('sellerHeaderFilterLabel');
+
+        dashFilterBtn?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            dashFilterMenu?.classList.toggle('hidden');
+        });
+        document.addEventListener('click', () => dashFilterMenu?.classList.add('hidden'));
+
+        document.querySelectorAll('.seller-dash-filter-opt').forEach((opt) => {
+            opt.addEventListener('click', () => {
+                const filterVal = opt.getAttribute('data-dash-filter') || 'all';
+                if (dashFilterLabel) {
+                    dashFilterLabel.textContent = filterVal === 'all' ? 'Filter' : opt.textContent.trim();
+                }
+                document.querySelectorAll('.seller-dash-filter-opt').forEach((b) => {
+                    b.classList.remove('text-emerald-800', 'bg-emerald-50', 'font-semibold');
+                    b.classList.add('text-gray-700', 'font-medium');
+                });
+                opt.classList.add('text-emerald-800', 'bg-emerald-50', 'font-semibold');
+                opt.classList.remove('text-gray-700', 'font-medium');
+
+                document.querySelectorAll('#section-dashboard tbody tr[data-listing-status]').forEach((row) => {
+                    const st = (row.getAttribute('data-listing-status') || '').toLowerCase();
+                    const matches = filterVal === 'all'
+                        || (filterVal === 'available' && (st === 'available' || st === 'in_inquiry'))
+                        || (filterVal === 'reserved' && st === 'reserved')
+                        || (filterVal === 'sold' && (st === 'sold' || st === 'closed'));
+                    row.style.display = matches ? '' : 'none';
+                });
+
+                dashFilterMenu?.classList.add('hidden');
+            });
+        });
+
         navItems.forEach(item => {
             item.addEventListener('click', (e) => {
                 e.preventDefault();
@@ -3354,8 +3593,11 @@ $userProfile = $userProfile ?? [
             });
         });
 
+        const serverInitialSection = <?= json_encode((string) ($initialSection ?? ''), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
         const initialSectionFromHash = (window.location.hash || '').replace('#', '').trim();
-        let initialSection = sectionInfo[initialSectionFromHash] ? initialSectionFromHash : '';
+        let initialSection = (serverInitialSection && sectionInfo[serverInitialSection])
+            ? serverInitialSection
+            : (sectionInfo[initialSectionFromHash] ? initialSectionFromHash : '');
 
         if (initialSection && !document.getElementById(`section-${initialSection}`)) {
             initialSection = '';
@@ -3529,14 +3771,52 @@ $userProfile = $userProfile ?? [
             return 'untitled';
         }
 
+        let editOriginalPrice = 0;
+        let editFavoritesCount = 0;
+
+        function updateEditPricePreview() {
+            const previewEl = document.getElementById('editPriceChangePreview');
+            const priceField = editForm?.querySelector('#edit-price');
+            if (!previewEl || !priceField) return;
+
+            const newVal = parseFloat(priceField.value || '0');
+            if (!editOriginalPrice || !newVal || Math.abs(newVal - editOriginalPrice) < 0.01) {
+                previewEl.className = 'hidden mt-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold';
+                previewEl.textContent = '';
+                return;
+            }
+
+            const pct = Math.round(((newVal - editOriginalPrice) / editOriginalPrice) * 1000) / 10;
+            const oldFmt = `₱${Math.round(editOriginalPrice).toLocaleString('en-US')}`;
+            const newFmt = `₱${Math.round(newVal).toLocaleString('en-US')}`;
+            const buyerNote = `Will notify ${editFavoritesCount} ${editFavoritesCount === 1 ? 'buyer' : 'buyers'} who favorited`;
+
+            if (pct < 0) {
+                previewEl.className = 'mt-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200';
+                previewEl.textContent = `${Math.abs(pct)}% OFF (${oldFmt} → ${newFmt}) • ${buyerNote}`;
+            } else {
+                previewEl.className = 'mt-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200';
+                previewEl.textContent = `Price Up +${pct}% (${oldFmt} → ${newFmt}) • ${buyerNote}`;
+            }
+        }
+
         function fillEditForm(listing) {
             if (!editForm || !listing) return;
             resetEditModalFeedback();
+
+            editOriginalPrice = Number(listing.price || 0);
+            editFavoritesCount = Number(listing.favorites_count || 0);
 
             editForm.querySelector('#edit-listing-id').value = String(listing.listing_id || '');
             editForm.querySelector('#edit-title').value = String(listing.title || '');
             editForm.querySelector('#edit-property-type').value = String(listing.property_type || '');
             editForm.querySelector('#edit-price').value = String(listing.price || '');
+            if (editForm.querySelector('#edit-reservation-fee')) {
+                editForm.querySelector('#edit-reservation-fee').value = String(listing.reservation_fee || 25000);
+            }
+            if (editForm.querySelector('#edit-complete-address')) {
+                editForm.querySelector('#edit-complete-address').value = [listing.barangay, listing.city, listing.province].filter(Boolean).join(', ');
+            }
             editForm.querySelector('#edit-province').value = String(listing.province || '');
             editForm.querySelector('#edit-city').value = String(listing.city || '');
             editForm.querySelector('#edit-barangay').value = String(listing.barangay || '');
@@ -3548,7 +3828,44 @@ $userProfile = $userProfile ?? [
             editForm.querySelector('#edit-description').value = String(listing.description || '');
             editForm.querySelector('#edit-latitude').value = String(listing.latitude || listing.Latitude || '');
             editForm.querySelector('#edit-longitude').value = String(listing.longitude || listing.Longitude || '');
+
+            const lastModEl = document.getElementById('editLastModifiedText');
+            if (lastModEl) {
+                lastModEl.textContent = listing.updated_at ? `Last modified: ${listing.updated_at}` : 'Last modified: Just now';
+            }
+
+            const isVerified = ['true', '1'].includes(String(listing.is_verified_listing || '').toLowerCase().trim());
+            const banner = document.getElementById('editVerifiedBanner');
+            if (banner) banner.classList.toggle('hidden', !isVerified);
+
+            ['#edit-title-status', '#edit-province', '#edit-city', '#edit-barangay'].forEach((sel) => {
+                const el = editForm.querySelector(sel);
+                if (!el) return;
+                el.disabled = isVerified;
+                if (el.tagName === 'INPUT') el.readOnly = isVerified;
+                el.classList.toggle('cursor-not-allowed', isVerified);
+                el.classList.toggle('bg-gray-100', isVerified);
+                el.classList.toggle('bg-white', !isVerified);
+            });
+            editForm.querySelectorAll('.edit-lock-caption').forEach((cap) => {
+                cap.style.display = isVerified ? 'block' : 'none';
+            });
+
+            updateEditPricePreview();
         }
+
+        editForm?.querySelector('#edit-price')?.addEventListener('input', updateEditPricePreview);
+
+        document.getElementById('editRequestReverifyBtn')?.addEventListener('click', async () => {
+            const listingId = Number(editForm?.querySelector('#edit-listing-id')?.value || 0);
+            if (!listingId) return;
+            const res = await fetch(`<?= base_url('seller/listings/request-reverification') ?>/${listingId}`, {
+                method: 'POST',
+                headers: listingRequestHeaders(),
+            });
+            const data = await res.json().catch(() => ({}));
+            setEditStatus(data.message || 'Re-verification requested.', res.ok ? 'success' : 'error');
+        });
 
         async function openEditListingModal(listingId) {
             try {
@@ -3593,8 +3910,8 @@ $userProfile = $userProfile ?? [
             setEditBusy(true, 'Updating listing...');
 
             try {
-                const response = await fetch(`<?= base_url('seller/listings') ?>/${listingId}`, {
-                    method: 'PUT',
+                const response = await fetch(`<?= base_url('seller/listings/update') ?>/${listingId}`, {
+                    method: 'POST',
                     headers: listingRequestHeaders(),
                     body: JSON.stringify(payload)
                 });
@@ -3670,8 +3987,23 @@ $userProfile = $userProfile ?? [
                 const card = deleteBtn.closest('.listing-card');
                 const listingId = Number(card?.dataset?.listingId || 0);
                 if (listingId > 0) {
-                    pendingDeleteListingId = listingId;
-                    openListingModal(deleteModal);
+                    if (window.LandlyModal) {
+                        window.LandlyModal.confirm({
+                            variant: 'danger',
+                            title: 'Delete Property Listing?',
+                            message: 'Are you sure you want to delete this listing? It will be removed from the Nasugbu marketplace.',
+                            notice: 'Deleted listings and their associated verification records cannot be recovered.',
+                            confirmText: 'Delete Listing',
+                            cancelText: 'Cancel',
+                            onConfirm: async () => {
+                                pendingDeleteListingId = listingId;
+                                await confirmDeleteListing();
+                            },
+                        });
+                    } else {
+                        pendingDeleteListingId = listingId;
+                        openListingModal(deleteModal);
+                    }
                 }
                 return;
             }

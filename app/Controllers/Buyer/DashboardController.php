@@ -59,8 +59,6 @@ class DashboardController extends BaseController
     public function index(): ResponseInterface|string
     {
         $userId = $this->getCurrentUserId();
-        $userProfile = $this->getCurrentUserProfile($userId);
-        $Fullname = (string) ($userProfile['full_name'] ?? $this->getCurrentUserFullName());
 
         if ($userId <= 0) {
             return $this->response->setStatusCode(401)->setJSON([
@@ -68,6 +66,14 @@ class DashboardController extends BaseController
                 'message' => 'Unauthorized.',
             ]);
         }
+
+        return $this->renderBuyerDashboard($userId, '');
+    }
+
+    public function renderBuyerDashboard(int $userId, string $initialSection = ''): string
+    {
+        $userProfile = $this->getCurrentUserProfile($userId);
+        $Fullname = (string) ($userProfile['full_name'] ?? $this->getCurrentUserFullName());
 
         [$browseListings, $browsePropertyData] = $this->getBrowseListingsPayload($userId);
         $browseFilterOptions = $this->getBrowseFilterOptions();
@@ -84,6 +90,7 @@ class DashboardController extends BaseController
             'buyerInquiries' => $buyerInquiries,
             'sidebarCounts' => $sidebarCounts,
             'geoapifyApiKey' => $this->resolveGeoapifyApiKey(),
+            'initialSection' => $initialSection,
         ]);
     }
 
@@ -291,10 +298,15 @@ class DashboardController extends BaseController
         $fullName = $fullName !== '' ? $fullName : 'Buyer';
         $isActive = (int) ($user['is_active'] ?? 0) === 1;
 
+        $photoPath = trim((string) ($user['profile_photo'] ?? ''));
+        if ($photoPath === '') {
+            $photoPath = trim((string) ($user['profile_picture'] ?? ''));
+        }
+
         return [
             'full_name' => $fullName,
             'email' => trim((string) ($user['email'] ?? 'N/A')),
-            'avatar_url' => $this->resolveUserProfilePictureUrl((string) ($user['profile_picture'] ?? '')),
+            'avatar_url' => $this->resolveUserProfilePictureUrl($photoPath),
             'initials' => $this->formatInitials($fullName),
             'status_label' => $isActive ? 'Buyer' : 'Inactive Buyer',
             'status_class' => $isActive ? 'active' : 'inactive',
@@ -303,24 +315,8 @@ class DashboardController extends BaseController
 
     private function getBuyerProfilePayload(int $buyerId): array
     {
-        $userModel = new UserModel();
-        $user = $userModel->find($buyerId) ?? [];
-
-        $fullName = trim((string) (($user['first_name'] ?? '') . ' ' . ($user['last_name'] ?? '')));
-        $fullName = $fullName !== '' ? $fullName : 'Buyer';
-        $isActive = (int) ($user['is_active'] ?? 0) === 1;
-
-        return [
-            'full_name' => $fullName,
-            'email' => trim((string) ($user['email'] ?? 'N/A')),
-            'avatar_url' => $this->resolveUserProfilePictureUrl((string) ($user['profile_picture'] ?? '')),
-            'initials' => $this->formatInitials($fullName),
-            'first_name' => trim((string) ($user['first_name'] ?? '')),
-            'last_name' => trim((string) ($user['last_name'] ?? '')),
-            'status_label' => $isActive ? 'Buyer' : 'Inactive Buyer',
-            'status_class' => $isActive ? 'active' : 'inactive',
-            'stats' => $this->getBuyerProfileStats($buyerId),
-        ];
+        $profileController = new BuyerProfileController();
+        return $profileController->buildBuyerProfilePayload($buyerId);
     }
 
     private function getBuyerProfileStats(int $buyerId): array
@@ -366,6 +362,12 @@ class DashboardController extends BaseController
 
         if (preg_match('#^(?:https?:)?//#i', $profilePicture) === 1 || str_starts_with($profilePicture, 'data:')) {
             return $profilePicture;
+        }
+
+        $normalized = ltrim(str_replace('\\', '/', $profilePicture), '/');
+        if (str_starts_with($normalized, 'uploads/avatars/') || str_starts_with($normalized, 'public/uploads/avatars/')) {
+            $cleanPath = preg_replace('#^public/#', '', $normalized) ?? $normalized;
+            return base_url($cleanPath);
         }
 
         return base_url('media/profile?path=' . rawurlencode($profilePicture));
@@ -513,6 +515,9 @@ class DashboardController extends BaseController
                 'status_label' => $statusMeta['label'],
                 'status_class' => $statusMeta['class'],
                 'price_label' => $this->formatPeso((float) ($row['price'] ?? 0)),
+                'previous_price_label' => ! empty($row['previous_price']) ? $this->formatPeso((float) $row['previous_price']) : '',
+                'price_change_percent' => isset($row['price_change_percent']) ? (float) $row['price_change_percent'] : null,
+                'price_updated_at' => (string) ($row['price_updated_at'] ?? ''),
                 'seller_name' => $sellerName,
                 'seller_initials' => $sellerInitials,
                 'image_url' => $imageUrl,
@@ -689,6 +694,9 @@ class DashboardController extends BaseController
                 'status_label' => $statusMeta['label'],
                 'status_class' => $statusMeta['class'],
                 'price_label' => $this->formatPeso((float) ($row['price'] ?? 0)),
+                'previous_price_label' => ! empty($row['previous_price']) ? $this->formatPeso((float) $row['previous_price']) : '',
+                'price_change_percent' => isset($row['price_change_percent']) ? (float) $row['price_change_percent'] : null,
+                'price_updated_at' => (string) ($row['price_updated_at'] ?? ''),
                 'seller_name' => $sellerName,
                 'seller_initials' => $sellerInitials,
                 'image_url' => $imageUrl,
@@ -1231,6 +1239,9 @@ class DashboardController extends BaseController
                 'seller_initials' => $this->formatInitials($sellerName),
                 'title' => $title,
                 'price_label' => $this->formatPeso((float) ($row['price'] ?? 0)),
+                'previous_price_label' => ! empty($row['previous_price']) ? $this->formatPeso((float) $row['previous_price']) : '',
+                'price_change_percent' => isset($row['price_change_percent']) ? (float) $row['price_change_percent'] : null,
+                'price_updated_at' => (string) ($row['price_updated_at'] ?? ''),
                 'image_url' => $this->resolveListingImageUrl($primaryImages[$listingId] ?? null, $title),
                 'status_label' => $this->formatInquiryStatusLabel($status),
                 'status_class' => $this->formatInquiryStatusClass($status),

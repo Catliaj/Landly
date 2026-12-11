@@ -120,6 +120,12 @@ class LandListingCRUDController extends BaseController
             $listing['longitude'] = (float) ($location['longitude'] ?? 0);
         }
 
+        $db = Database::connect();
+        $favoritesCount = $db->tableExists('buyer_favorites')
+            ? (int) $db->table('buyer_favorites')->where('listing_id', $listingId)->countAllResults()
+            : 0;
+        $listing['favorites_count'] = $favoritesCount;
+
         return $this->response->setJSON([
             'status' => 'success',
             'listing' => $listing,
@@ -151,34 +157,54 @@ class LandListingCRUDController extends BaseController
             $input = $this->request->getPost();
         }
 
+        $isVerified = in_array(strtolower(trim((string) ($existing['is_verified_listing'] ?? ''))), ['true', '1'], true);
         $titleStatus = strtolower(trim((string) ($input['title_status'] ?? '')));
+
+        $newPrice = (float) ($input['price'] ?? ($existing['price'] ?? 0));
+        $oldPrice = (float) ($existing['price'] ?? 0);
 
         $updateData = [
             'title' => trim((string) ($input['title'] ?? ($existing['title'] ?? ''))),
             'description' => trim((string) ($input['description'] ?? ($existing['description'] ?? ''))),
-            'barangay' => trim((string) ($input['barangay'] ?? ($existing['barangay'] ?? ''))),
-            'city' => trim((string) ($input['city'] ?? ($existing['city'] ?? ''))),
-            'province' => trim((string) ($input['province'] ?? ($existing['province'] ?? ''))),
+            'barangay' => $isVerified ? (string) ($existing['barangay'] ?? '') : trim((string) ($input['barangay'] ?? ($existing['barangay'] ?? ''))),
+            'city' => $isVerified ? (string) ($existing['city'] ?? '') : trim((string) ($input['city'] ?? ($existing['city'] ?? ''))),
+            'province' => $isVerified ? (string) ($existing['province'] ?? '') : trim((string) ($input['province'] ?? ($existing['province'] ?? ''))),
             'road_access_type' => (string) ($input['road_access_type'] ?? ($existing['road_access_type'] ?? '')),
             'view_type' => (string) ($input['view_type'] ?? ($existing['view_type'] ?? 'none')),
             'property_type' => (string) ($input['property_type'] ?? ($existing['property_type'] ?? '')),
             'investment_ready' => (int) ($input['investment_ready'] ?? ($existing['investment_ready'] ?? 0)),
             'developing_area' => (int) ($input['developing_area'] ?? ($existing['developing_area'] ?? 0)),
-            'price' => (float) ($input['price'] ?? ($existing['price'] ?? 0)),
+            'price' => $newPrice,
         ];
 
-        if ($titleStatus === 'clean') {
-            $updateData['is_titled'] = 1;
-            $updateData['has_tax_declaration'] = 0;
-            $updateData['document_status'] = 'complete';
-        } elseif ($titleStatus === 'tax-declaration') {
-            $updateData['is_titled'] = 0;
-            $updateData['has_tax_declaration'] = 1;
-            $updateData['document_status'] = 'partial';
-        } elseif ($titleStatus === 'untitled') {
-            $updateData['is_titled'] = 0;
-            $updateData['has_tax_declaration'] = 0;
-            $updateData['document_status'] = 'pending';
+        if (isset($input['reservation_fee']) && is_numeric($input['reservation_fee'])) {
+            $updateData['reservation_fee'] = max(0, (float) $input['reservation_fee']);
+        }
+
+        // Anti-tamper: strictly ignore title_status changes when already verified
+        if (! $isVerified) {
+            if ($titleStatus === 'clean') {
+                $updateData['is_titled'] = 1;
+                $updateData['has_tax_declaration'] = 0;
+                $updateData['document_status'] = 'complete';
+            } elseif ($titleStatus === 'tax-declaration') {
+                $updateData['is_titled'] = 0;
+                $updateData['has_tax_declaration'] = 1;
+                $updateData['document_status'] = 'partial';
+            } elseif ($titleStatus === 'untitled') {
+                $updateData['is_titled'] = 0;
+                $updateData['has_tax_declaration'] = 0;
+                $updateData['document_status'] = 'pending';
+            }
+        }
+
+        $priceChanged = ($oldPrice > 0 && $newPrice > 0 && abs($newPrice - $oldPrice) >= 0.01);
+        $percentChange = 0.0;
+        if ($priceChanged) {
+            $percentChange = round((($newPrice - $oldPrice) / $oldPrice) * 100, 1);
+            $updateData['previous_price'] = $oldPrice;
+            $updateData['price_change_percent'] = $percentChange;
+            $updateData['price_updated_at'] = date('Y-m-d H:i:s');
         }
 
         if ($updateData['title'] === '' || $updateData['property_type'] === '' || $updateData['city'] === '' || $updateData['province'] === '' || $updateData['road_access_type'] === '') {
@@ -213,9 +239,53 @@ class LandListingCRUDController extends BaseController
 
             $db->transCommit();
 
+            $notifiedBuyers = 0;
+            if ($priceChanged && $db->tableExists('buyer_favorites') && $db->tableExists('notifications')) {
+                $favRows = $db->table('buyer_favorites')
+                    ->select('buyer_id')
+                    ->where('listing_id', $listingId)
+                    ->get()
+                    ->getResultArray();
+
+                $listingTitle = (string) ($updateData['title'] ?? 'Property Listing');
+                $isDrop = $newPrice < $oldPrice;
+                $notifType = $isDrop ? 'price_drop' : 'price_increase';
+                $absPct = abs($percentChange);
+                $oldFormatted = number_format($oldPrice, 0);
+                $newFormatted = number_format($newPrice, 0);
+
+                $notifTitle = $isDrop
+                    ? "Price Drop Alert: {$listingTitle}"
+                    : "Price Update: {$listingTitle}";
+                $notifMessage = $isDrop
+                    ? "Good news! A property in your Favorites dropped by {$absPct}% — now ₱{$newFormatted} (was ₱{$oldFormatted})."
+                    : "Heads up: {$listingTitle} in your Favorites increased by {$absPct}% to ₱{$newFormatted} (was ₱{$oldFormatted}).";
+
+                $now = date('Y-m-d H:i:s');
+                foreach ($favRows as $fav) {
+                    $buyerId = (int) ($fav['buyer_id'] ?? 0);
+                    if ($buyerId <= 0) continue;
+                    $db->table('notifications')->insert([
+                        'user_id'             => $buyerId,
+                        'notification_type'   => $notifType,
+                        'title'               => $notifTitle,
+                        'notification_status' => 'active',
+                        'listing_id'          => $listingId,
+                        'message'             => $notifMessage,
+                        'is_read'             => 0,
+                        'created_at'          => $now,
+                        'updated_at'          => $now,
+                    ]);
+                    $notifiedBuyers++;
+                }
+            }
+
             return $this->response->setJSON([
                 'status' => 'success',
                 'message' => 'Listing updated successfully.',
+                'price_changed' => $priceChanged,
+                'price_change_percent' => $priceChanged ? $percentChange : null,
+                'notified_buyers' => $notifiedBuyers,
             ]);
         } catch (\Throwable $e) {
             $db->transRollback();
@@ -224,6 +294,34 @@ class LandListingCRUDController extends BaseController
                 'message' => $e->getMessage(),
             ]);
         }
+    }
+
+    public function requestReverification(int $listingId)
+    {
+        $sellerId = $this->getCurrentUserId();
+        if ($sellerId <= 0) {
+            return $this->response->setStatusCode(401)->setJSON(['status' => 'error', 'message' => 'Unauthorized.']);
+        }
+
+        $model = new \App\Models\LandListings();
+        $existing = $model
+            ->where('listing_id', $listingId)
+            ->where('seller_id', $sellerId)
+            ->first();
+
+        if (! is_array($existing)) {
+            return $this->response->setStatusCode(404)->setJSON(['status' => 'error', 'message' => 'Listing not found.']);
+        }
+
+        $model->update($listingId, [
+            'is_verified_listing' => 'pending',
+            'document_status'     => 'pending',
+        ]);
+
+        return $this->response->setJSON([
+            'status' => 'success',
+            'message' => 'Re-verification requested. Listing status set to Pending Review.',
+        ]);
     }
 
     public function deleteLandListing(int $listingId)

@@ -28,7 +28,7 @@ $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JS
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="<?= base_url('js/landly-modal.js') ?>"></script>
     <style>
         :root {
             --green-900: #0d2818;
@@ -2832,7 +2832,8 @@ $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JS
             position: fixed;
             right: 20px;
             bottom: 20px;
-            width: 76px;
+            width: auto;
+            max-width: calc(100vw - 32px);
             max-height: 480px;
             z-index: 2000;
             font-family: "Inter", system-ui, sans-serif;
@@ -2840,6 +2841,10 @@ $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JS
             overflow: visible;
             cursor: grab;
             touch-action: none;
+        }
+
+        .chatbot:not(.open) {
+            width: auto !important;
         }
 
         .chatbot.dragging {
@@ -2907,6 +2912,43 @@ $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JS
             transition: border-radius 0.2s ease, background 0.2s ease;
         }
 
+        .chatbot:not(.open) .chatbot-toggle {
+            background: transparent;
+            border: none;
+            padding: 0;
+            box-shadow: none;
+            gap: 12px;
+        }
+
+        .chatbot:not(.open) .chatbot-close {
+            display: none;
+        }
+
+        .chatbot-launcher-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 9999px;
+            background: #ffffff;
+            color: #065f46;
+            border: 1px solid #d1fae5;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+            font-size: 0.8125rem;
+            font-weight: 700;
+            white-space: nowrap;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .chatbot:not(.open) .chatbot-toggle:hover .chatbot-launcher-pill {
+            transform: translateX(-2px);
+            box-shadow: 0 10px 24px rgba(6, 95, 70, 0.18);
+        }
+
+        .chatbot.open .chatbot-launcher-pill {
+            display: none;
+        }
+
         .chatbot.open .chatbot-toggle {
             border-radius: 16px 16px 0 0;
             padding: 13px 16px;
@@ -2930,27 +2972,60 @@ $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JS
 
         .chatbot-icon {
             position: relative;
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.16);
+            width: 56px;
+            height: 56px;
+            border-radius: 9999px;
+            background: #065f46;
             display: flex;
             align-items: center;
             justify-content: center;
             color: #ffffff;
-            font-size: 1.15rem;
+            box-shadow: 0 12px 28px rgba(6, 95, 70, 0.34), 0 0 0 4px #ffffff;
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+
+        .chatbot:not(.open) .chatbot-toggle:hover .chatbot-icon {
+            background: #047857;
+            transform: translateY(-2px);
+        }
+
+        .chatbot.open .chatbot-icon {
+            width: 36px;
+            height: 36px;
+            background: rgba(255, 255, 255, 0.16);
             box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+        }
+
+        .chatbot-icon svg {
+            width: 28px;
+            height: 28px;
+            stroke: #ffffff;
+            fill: none;
+        }
+
+        .chatbot.open .chatbot-icon svg {
+            width: 20px;
+            height: 20px;
         }
 
         .chatbot-icon::after {
             content: "";
             position: absolute;
+            top: -1px;
+            right: -1px;
+            width: 14px;
+            height: 14px;
+            border-radius: 9999px;
+            background: #34d399;
+            border: 2px solid #ffffff;
+        }
+
+        .chatbot.open .chatbot-icon::after {
+            top: auto;
             bottom: 0;
             right: 0;
             width: 10px;
             height: 10px;
-            border-radius: 50%;
-            background: #22c55e;
             border: 2px solid #134e35;
         }
 
@@ -3323,6 +3398,26 @@ $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JS
             color: #111827 !important;
         }
 
+        .notification-item {
+            color: #111827 !important;
+            border-bottom: 1px solid #f1f5f9 !important;
+        }
+
+        .notification-item-title,
+        .notification-message {
+            color: #111827 !important;
+        }
+
+        .notification-time {
+            color: #6b7280 !important;
+        }
+
+        .notification-type-badge {
+            background: #e7f3ec !important;
+            color: #134e35 !important;
+            border: 1px solid #b7dcc6 !important;
+        }
+
         .browse-results-count {
             color: #374151 !important;
             font-weight: 600;
@@ -3369,16 +3464,156 @@ $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JS
             color: #134e35 !important;
         }
 
+        .listing-card-badge.listing-status {
+            padding: 5px 11px !important;
+            border-radius: 9999px !important;
+            font-size: 0.7rem !important;
+            font-weight: 700 !important;
+            letter-spacing: 0.04em !important;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16) !important;
+        }
+
+        .listing-card-badge.listing-status.available {
+            background: #047857 !important;
+            color: #ffffff !important;
+        }
+
+        .listing-card-badge.listing-status.pending,
+        .listing-card-badge.listing-status.in_inquiry,
+        .listing-card-badge.listing-status.contacted {
+            background: #d97706 !important;
+            color: #ffffff !important;
+        }
+
+        .listing-card-badge.listing-status.reserved {
+            background: #b45309 !important;
+            color: #ffffff !important;
+        }
+
+        .listing-card-badge.listing-status.sold,
+        .listing-card-badge.listing-status.closed {
+            background: #1e293b !important;
+            color: #ffffff !important;
+        }
+
         .listing-card-action {
-            background: rgba(255, 255, 255, 0.92) !important;
-            color: #134e35 !important;
-            border: 1px solid #e5e7eb !important;
+            width: 36px !important;
+            height: 36px !important;
+            border-radius: 9999px !important;
+            background: rgba(255, 255, 255, 0.94) !important;
+            backdrop-filter: blur(8px) !important;
+            color: #374151 !important;
+            border: 1px solid rgba(229, 231, 235, 0.95) !important;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12) !important;
+        }
+
+        .listing-card-action svg {
+            stroke: #374151 !important;
+            fill: none !important;
+            transition: all 0.2s ease !important;
+        }
+
+        .listing-card-action:hover {
+            background: #ffffff !important;
+            border-color: #d1d5db !important;
+            transform: translateY(-1px) scale(1.04);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16) !important;
+        }
+
+        .listing-card-action:hover svg {
+            stroke: #134e35 !important;
         }
 
         .listing-card-action.saved {
-            background: #ef4444 !important;
+            background: rgba(255, 255, 255, 0.96) !important;
+            color: #ef4444 !important;
+            border-color: #fecaca !important;
+            box-shadow: 0 2px 10px rgba(239, 68, 68, 0.18) !important;
+        }
+
+        .listing-card-action.saved svg {
+            stroke: #ef4444 !important;
+            fill: #ef4444 !important;
+        }
+
+        .listing-card-action.saved:hover {
+            background: #fef2f2 !important;
+            border-color: #fca5a5 !important;
+        }
+
+        .listing-card-action.saved:hover svg {
+            stroke: #dc2626 !important;
+            fill: #dc2626 !important;
+        }
+
+        .buyer-pagination-bar {
+            display: flex !important;
+            flex-wrap: wrap !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 12px !important;
+            margin: 24px 0 72px 0 !important;
+            padding: 14px 18px !important;
+            background: #ffffff !important;
+            border: 1px solid #e5e7eb !important;
+            border-radius: 14px !important;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+        }
+
+        .buyer-pagination-bar[hidden] {
+            display: none !important;
+        }
+
+        .buyer-pagination-summary {
+            font-size: 0.875rem !important;
+            color: #4b5563 !important;
+        }
+
+        .buyer-pagination-summary strong {
+            color: #111827 !important;
+            font-weight: 700 !important;
+        }
+
+        .buyer-pagination-controls {
+            display: flex !important;
+            flex-wrap: wrap !important;
+            align-items: center !important;
+            gap: 6px !important;
+        }
+
+        .buyer-pagination-btn {
+            border: 1px solid #d1d5db !important;
+            background: #ffffff !important;
+            color: #374151 !important;
+            border-radius: 8px !important;
+            padding: 7px 12px !important;
+            font-size: 0.85rem !important;
+            font-weight: 600 !important;
+            cursor: pointer !important;
+            transition: all 0.15s ease !important;
+        }
+
+        .buyer-pagination-btn:hover:not(:disabled):not(.active) {
+            background: #f3f4f6 !important;
+            border-color: #9ca3af !important;
+            color: #111827 !important;
+        }
+
+        .buyer-pagination-btn.active {
+            background: #186a48 !important;
             color: #ffffff !important;
-            border-color: #ef4444 !important;
+            border-color: #186a48 !important;
+        }
+
+        .buyer-pagination-btn:disabled {
+            opacity: 0.45 !important;
+            cursor: not-allowed !important;
+        }
+
+        .buyer-pagination-ellipsis {
+            color: #6b7280 !important;
+            padding: 0 4px !important;
+            font-size: 0.85rem !important;
         }
 
         .btn-primary {
@@ -3460,7 +3695,7 @@ $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JS
             <div class="offcanvas-body p-0 d-flex flex-column">
                 <div class="user-profile">
                     <div class="user-info">
-                        <div class="user-avatar">
+                        <div class="user-avatar" id="buyerSidebarAvatar">
                             <?php if (! empty($userProfile['avatar_url'])): ?>
                                 <img src="<?= esc((string) $userProfile['avatar_url']) ?>" alt="<?= esc((string) $userProfile['full_name']) ?>">
                             <?php else: ?>
@@ -3468,7 +3703,7 @@ $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JS
                             <?php endif; ?>
                         </div>
                         <div class="user-details">
-                            <h4><?= esc((string) ($userProfile['full_name'] ?? 'Buyer')) ?></h4>
+                            <h4 id="buyerSidebarFullName"><?= esc((string) ($userProfile['full_name'] ?? 'Buyer')) ?></h4>
                             <div class="member-badge <?= esc((string) ($userProfile['status_class'] ?? 'inactive')) ?>">
                                 <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" fill="none" stroke-width="2">
                                     <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
@@ -3585,8 +3820,20 @@ $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JS
 
     <div class="chatbot" id="buyerChatbot">
         <div class="chatbot-toggle" id="buyerChatbotToggle" role="button" aria-label="Open chat with LandlyBot">
+            <span class="chatbot-launcher-pill">Ask LandlyBot &bull; Online</span>
             <div class="chatbot-header">
-                <div class="chatbot-icon" aria-hidden="true">🤖</div>
+                <div class="chatbot-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="4" y="8" width="16" height="11" rx="3"></rect>
+                        <path d="M12 4v4"></path>
+                        <circle cx="12" cy="3" r="1"></circle>
+                        <circle cx="9.5" cy="13.5" r="1" fill="#ffffff" stroke="none"></circle>
+                        <circle cx="14.5" cy="13.5" r="1" fill="#ffffff" stroke="none"></circle>
+                        <path d="M9.5 16.5h5"></path>
+                        <path d="M2 13h2"></path>
+                        <path d="M20 13h2"></path>
+                    </svg>
+                </div>
                 <div class="chatbot-title">
                     <strong>LandlyBot</strong>
                     <span>Real estate assistant</span>
@@ -3642,14 +3889,12 @@ $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JS
 
             const message = 'Your session has expired due to inactivity. Please sign in again to continue.';
 
-            if (hasSwalReady()) {
-                await window.Swal.fire({
-                    icon: 'warning',
+            if (window.LandlyModal) {
+                await window.LandlyModal.alert({
+                    variant: 'warning',
                     title: 'Session Expired',
-                    text: message,
-                    confirmButtonText: 'Go to Sign In',
-                    allowOutsideClick: false,
-                    allowEscapeKey: false
+                    message,
+                    confirmText: 'Go to Sign In',
                 });
             } else {
                 window.alert(message);
@@ -4113,8 +4358,11 @@ $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JS
             confirmBuyerLogout();
         });
 
+        const initialSectionFromServer = normalizeBuyerSectionName(<?= json_encode((string) ($initialSection ?? ''), $jsonFlags) ?>);
         const initialSectionFromHash = normalizeBuyerSectionName(window.location.hash || '');
-        let initialSection = sectionInfo[initialSectionFromHash] ? initialSectionFromHash : '';
+        let initialSection = sectionInfo[initialSectionFromServer]
+            ? initialSectionFromServer
+            : (sectionInfo[initialSectionFromHash] ? initialSectionFromHash : '');
 
         if (!initialSection) {
             try {
@@ -4420,6 +4668,84 @@ $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JS
             return raw;
         }
 
+        let browseInitialPage = 1;
+        let browseFilterHasApplied = false;
+        const BUYER_PER_PAGE = 6;
+
+        window.renderBuyerPaginationBar = function renderBuyerPaginationBar(container, { page = 1, perPage = BUYER_PER_PAGE, total = 0, itemLabel = 'listings', onPageChange = null } = {}) {
+            if (!container) {
+                return;
+            }
+
+            const totalItems = Math.max(0, Number(total || 0));
+            const safePerPage = Math.max(1, Number(perPage || BUYER_PER_PAGE));
+            const totalPages = Math.max(1, Math.ceil(totalItems / safePerPage));
+            const currentPage = Math.min(Math.max(1, Number(page || 1)), totalPages);
+
+            if (totalItems === 0) {
+                container.hidden = true;
+                container.innerHTML = '';
+                return;
+            }
+
+            const startItem = ((currentPage - 1) * safePerPage) + 1;
+            const endItem = Math.min(currentPage * safePerPage, totalItems);
+
+            const controls = [];
+            const addButton = (label, targetPage, disabled = false, active = false) => {
+                controls.push(`<button type="button" class="buyer-pagination-btn${active ? ' active' : ''}"${disabled ? ' disabled' : ''} data-page="${targetPage}">${label}</button>`);
+            };
+
+            addButton('&larr; Previous', Math.max(1, currentPage - 1), currentPage === 1, false);
+
+            const windowSize = 2;
+            const startPage = Math.max(1, currentPage - windowSize);
+            const endPage = Math.min(totalPages, currentPage + windowSize);
+
+            if (startPage > 1) {
+                addButton('1', 1, false, currentPage === 1);
+                if (startPage > 2) {
+                    controls.push('<span class="buyer-pagination-ellipsis">...</span>');
+                }
+            }
+
+            for (let p = startPage; p <= endPage; p += 1) {
+                addButton(String(p), p, false, p === currentPage);
+            }
+
+            if (endPage < totalPages) {
+                if (endPage < totalPages - 1) {
+                    controls.push('<span class="buyer-pagination-ellipsis">...</span>');
+                }
+                addButton(String(totalPages), totalPages, false, currentPage === totalPages);
+            }
+
+            addButton('Next &rarr;', Math.min(totalPages, currentPage + 1), currentPage === totalPages, false);
+
+            container.hidden = false;
+            container.innerHTML = `
+                <div class="buyer-pagination-summary">
+                    Showing <strong>${startItem}</strong>&ndash;<strong>${endItem}</strong> of <strong>${totalItems}</strong> ${escapeHtml(itemLabel)}
+                </div>
+                <div class="buyer-pagination-controls">${controls.join('')}</div>
+            `;
+
+            container.querySelectorAll('[data-page]').forEach((button) => {
+                button.addEventListener('click', () => {
+                    if (button.disabled) {
+                        return;
+                    }
+                    const nextPage = Number(button.dataset.page || 1);
+                    if (!Number.isFinite(nextPage) || nextPage < 1 || nextPage === currentPage) {
+                        return;
+                    }
+                    if (typeof onPageChange === 'function') {
+                        onPageChange(nextPage);
+                    }
+                });
+            });
+        };
+
         function applyListingFilters(toolbarElement = null) {
             const toolbars = toolbarElement ? [toolbarElement] : Array.from(document.querySelectorAll('.toolbar-filters'));
 
@@ -4435,12 +4761,58 @@ $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JS
                     return;
                 }
 
-                const cards = section.querySelectorAll('.listing-card[data-property-type]');
+                // Saved Properties handles its own filtering + pagination in SavedPropertiesSection.php
+                if (section.id === 'section-saved') {
+                    if (typeof window.applySavedPropertiesFilter === 'function') {
+                        window.applySavedPropertiesFilter(filterValue);
+                    }
+                    return;
+                }
+
+                const cards = Array.from(section.querySelectorAll('.listing-card[data-property-type]'));
+                const matchingCards = [];
                 cards.forEach((card) => {
                     const cardType = normalizePropertyTypeKey(card.dataset.propertyType || '');
                     const isVisible = filterValue === 'all' || filterValue === 'all_saved' || filterValue === '' || cardType === filterValue;
-                    card.hidden = !isVisible;
+                    if (isVisible) {
+                        matchingCards.push(card);
+                    } else {
+                        card.hidden = true;
+                    }
                 });
+
+                if (section.id === 'section-browse' && typeof browseFilterHasApplied !== 'undefined' && !browseFilterHasApplied) {
+                    const total = matchingCards.length;
+                    const totalPages = Math.max(1, Math.ceil(total / BUYER_PER_PAGE));
+                    browseInitialPage = Math.min(Math.max(1, browseInitialPage), totalPages);
+                    const startIdx = (browseInitialPage - 1) * BUYER_PER_PAGE;
+                    const endIdx = startIdx + BUYER_PER_PAGE;
+
+                    matchingCards.forEach((card, idx) => {
+                        card.hidden = idx < startIdx || idx >= endIdx;
+                    });
+
+                    const browseCountEl = document.getElementById('browse-results-count');
+                    if (browseCountEl) {
+                        browseCountEl.textContent = `${total} propert${total === 1 ? 'y' : 'ies'} found`;
+                    }
+
+                    window.renderBuyerPaginationBar(document.getElementById('browse-pagination'), {
+                        page: browseInitialPage,
+                        perPage: BUYER_PER_PAGE,
+                        total,
+                        itemLabel: 'listings',
+                        onPageChange: (nextPage) => {
+                            browseInitialPage = nextPage;
+                            applyListingFilters(toolbar);
+                            section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }
+                    });
+                } else {
+                    matchingCards.forEach((card) => {
+                        card.hidden = false;
+                    });
+                }
             });
         }
 
@@ -4450,6 +4822,10 @@ $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JS
                 const parent = btn.closest('.toolbar-filters');
                 parent.querySelectorAll('.filter-btn').forEach((b) => b.classList.remove('active'));
                 btn.classList.add('active');
+                const section = parent.closest('.content-section');
+                if (section && section.id === 'section-browse') {
+                    browseInitialPage = 1;
+                }
                 applyListingFilters(parent);
             });
         });
@@ -4517,13 +4893,12 @@ $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JS
             view_type: '',
             sort: 'newest',
             page: 1,
-            per_page: 12,
+            per_page: 6,
         };
 
         let browseFilterAbortController = null;
         let browseFilterDebounceTimer = null;
         let browseFilterIsInitialized = false;
-        let browseFilterHasApplied = false;
 
         function escapeHtml(value) {
             const text = String(value ?? '');
@@ -4761,57 +5136,19 @@ $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JS
                 return;
             }
 
-            const totalPages = Number(pagination?.total_pages || 1);
+            const total = Number(pagination?.total || 0);
+            const perPage = Number(pagination?.per_page || browseFilterState.per_page || BUYER_PER_PAGE);
             const currentPage = Number(pagination?.page || 1);
 
-            if (totalPages <= 1) {
-                browsePagination.hidden = true;
-                browsePagination.innerHTML = '';
-                return;
-            }
-
-            const items = [];
-            const addButton = (label, page, disabled = false, active = false) => {
-                items.push(`<button type="button"${disabled ? ' disabled' : ''}${active ? ' class="active"' : ''} data-browse-page="${page}">${label}</button>`);
-            };
-
-            addButton('Prev', Math.max(1, currentPage - 1), currentPage === 1);
-
-            const windowSize = 2;
-            const startPage = Math.max(1, currentPage - windowSize);
-            const endPage = Math.min(totalPages, currentPage + windowSize);
-
-            if (startPage > 1) {
-                addButton('1', 1, false, currentPage === 1);
-                if (startPage > 2) {
-                    items.push('<span style="color: rgba(239,231,216,0.6); padding: 0 4px;">...</span>');
+            window.renderBuyerPaginationBar(browsePagination, {
+                page: currentPage,
+                perPage,
+                total,
+                itemLabel: 'listings',
+                onPageChange: (nextPage) => {
+                    fetchBrowseListings({ page: nextPage });
+                    document.getElementById('section-browse')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 }
-            }
-
-            for (let page = startPage; page <= endPage; page += 1) {
-                addButton(String(page), page, false, page === currentPage);
-            }
-
-            if (endPage < totalPages) {
-                if (endPage < totalPages - 1) {
-                    items.push('<span style="color: rgba(239,231,216,0.6); padding: 0 4px;">...</span>');
-                }
-                addButton(String(totalPages), totalPages, false, currentPage === totalPages);
-            }
-
-            addButton('Next', Math.min(totalPages, currentPage + 1), currentPage === totalPages);
-
-            browsePagination.hidden = false;
-            browsePagination.innerHTML = items.join('');
-            browsePagination.querySelectorAll('[data-browse-page]').forEach((button) => {
-                button.addEventListener('click', () => {
-                    const page = Number(button.dataset.browsePage || 1);
-                    if (!Number.isFinite(page) || page < 1 || page === browseFilterState.page) {
-                        return;
-                    }
-
-                    fetchBrowseListings({ page });
-                });
             });
         }
 
@@ -5032,24 +5369,42 @@ $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JS
         };
 
         function hasSwal() {
-            return Boolean(window.Swal && typeof window.Swal.fire === 'function');
+            return Boolean(window.LandlyModal);
         }
 
-        function fireAppAlert(options = {}) {
-            if (!hasSwal()) {
-                return Promise.resolve(null);
+        async function fireAppAlert(options = {}) {
+            if (!window.LandlyModal) {
+                return null;
             }
 
-            const mergedCustomClass = {
-                ...(defaultAlertConfig.customClass || {}),
-                ...(options.customClass || {})
-            };
+            const icon = String(options.icon || '').toLowerCase();
+            const variant = icon === 'error'
+                ? 'danger'
+                : (icon === 'warning' ? 'warning' : 'verify');
 
-            return window.Swal.fire({
-                ...defaultAlertConfig,
-                ...options,
-                customClass: mergedCustomClass
+            if (options.showCancelButton) {
+                const confirmed = await window.LandlyModal.confirm({
+                    variant,
+                    title: options.title || 'Confirm Action',
+                    message: options.text || options.html || '',
+                    notice: options.notice || '',
+                    confirmText: options.confirmButtonText || 'Confirm',
+                    cancelText: options.cancelButtonText || 'Cancel',
+                });
+                return { isConfirmed: Boolean(confirmed) };
+            }
+
+            if (options.showConfirmButton === false) {
+                return null;
+            }
+
+            await window.LandlyModal.alert({
+                variant,
+                title: options.title || 'Notice',
+                message: options.text || options.html || '',
+                confirmText: options.confirmButtonText || 'OK',
             });
+            return { isConfirmed: true };
         }
 
         function createMapEmbedUrl(lat, lng) {
@@ -5104,28 +5459,23 @@ $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JS
         }
 
         async function confirmBuyerLogout() {
-            if (!hasSwal()) {
-                const shouldLogout = window.confirm('Do you want to logout?');
-                if (shouldLogout) {
+            if (!window.LandlyModal) {
+                if (window.confirm('Log out of Landly?')) {
                     window.location.href = logoutRedirectUrl;
                 }
                 return;
             }
 
-            const result = await fireAppAlert({
-                icon: 'question',
-                title: 'Do you want to logout?',
-                text: 'You can log in again anytime.',
-                showCancelButton: true,
-                confirmButtonText: 'Yes',
-                cancelButtonText: 'No',
-                allowOutsideClick: true,
-                allowEscapeKey: true
+            await window.LandlyModal.confirm({
+                variant: 'danger',
+                title: 'Log out of Landly?',
+                message: 'You will need to sign in again to access your saved properties and messages.',
+                confirmText: 'Log out',
+                cancelText: 'Stay signed in',
+                onConfirm: () => {
+                    window.location.href = logoutRedirectUrl;
+                },
             });
-
-            if (result && result.isConfirmed) {
-                window.location.href = logoutRedirectUrl;
-            }
         }
 
         function loadIframeSource(iframeElement, srcUrl, timeoutMs = 10000) {

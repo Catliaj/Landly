@@ -292,7 +292,7 @@ class MessageController extends BaseController
 
 		$sessions = db_connect()
 			->table('message_sessions ms')
-			->select('ms.session_id, ms.listing_id, ms.inquiry_id, ms.buyer_id, ms.seller_id, ms.session_status, ms.last_message_at, ms.started_at, l.title AS listing_title, i.inquiry_status')
+			->select('ms.session_id, ms.listing_id, ms.inquiry_id, ms.buyer_id, ms.seller_id, ms.session_status, ms.last_message_at, ms.started_at, l.title AS listing_title, l.barangay, l.city, l.province, l.reservation_fee, l.lot_lock_status, l.locked_by_buyer_id, l.listing_status, i.inquiry_status, i.deal_stage, i.tripping_datetime, i.tripping_location, i.reservation_fee_amount')
 			->select("CONCAT(COALESCE(buyer.first_name, ''), ' ', COALESCE(buyer.last_name, '')) AS buyer_name", false)
 			->select("CONCAT(COALESCE(seller.first_name, ''), ' ', COALESCE(seller.last_name, '')) AS seller_name", false)
 			->select('buyer.profile_picture AS buyer_profile_picture, seller.profile_picture AS seller_profile_picture')

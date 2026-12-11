@@ -15,6 +15,7 @@
                         </div>
                     </div>
                 </div>
+                <div class="buyer-pagination-bar" id="saved-pagination" hidden></div>
             </section>
 
 <script>
@@ -43,22 +44,64 @@
         .catch(error => console.error('Error loading favorites:', error));
     }
 
+    let savedFavoritesAll = [];
+    let savedCurrentPage = 1;
+    let savedActiveFilter = 'all';
+    const SAVED_PER_PAGE = 6;
+
+    window.applySavedPropertiesFilter = function applySavedPropertiesFilter(filterValue) {
+        const normalized = normalizePropertyTypeKey(filterValue || 'all');
+        savedActiveFilter = (normalized === '' || normalized === 'all_saved') ? 'all' : normalized;
+        savedCurrentPage = 1;
+        renderSavedPage();
+    };
+
     function renderSavedListings(favorites) {
+        savedFavoritesAll = Array.isArray(favorites) ? favorites : [];
+        const activeBtn = document.querySelector('#section-saved .toolbar-filters .filter-btn.active');
+        if (activeBtn) {
+            const normalized = normalizePropertyTypeKey(activeBtn.dataset.filter || activeBtn.textContent);
+            savedActiveFilter = (normalized === '' || normalized === 'all_saved') ? 'all' : normalized;
+        }
+        renderSavedPage();
+    }
+
+    function renderSavedPage() {
         const container = document.getElementById('saved-listings-container');
-        
-        if (favorites.length === 0) {
-            container.innerHTML = `
-                <div class="listing-card" style="grid-column: 1 / -1; cursor: default;">
-                    <div class="listing-card-content">
-                        <h4 class="listing-card-title">No saved properties yet</h4>
-                        <div class="listing-card-location">Browse listings and click the heart icon to save your favorite properties.</div>
-                    </div>
-                </div>
-            `;
+        const paginationEl = document.getElementById('saved-pagination');
+        if (!container) {
             return;
         }
 
-        container.innerHTML = favorites.map(favorite => `
+        const filtered = savedFavoritesAll.filter((favorite) => {
+            if (savedActiveFilter === 'all') {
+                return true;
+            }
+            return normalizePropertyTypeKey(favorite.property_type) === savedActiveFilter;
+        });
+
+        if (filtered.length === 0) {
+            container.innerHTML = `
+                <div class="listing-card" style="grid-column: 1 / -1; cursor: default;">
+                    <div class="listing-card-content">
+                        <h4 class="listing-card-title">${savedFavoritesAll.length === 0 ? 'No saved properties yet' : 'No matching saved properties'}</h4>
+                        <div class="listing-card-location">${savedFavoritesAll.length === 0 ? 'Browse listings and click the heart icon to save your favorite properties.' : 'Try selecting another property category filter.'}</div>
+                    </div>
+                </div>
+            `;
+            if (paginationEl) {
+                paginationEl.hidden = true;
+                paginationEl.innerHTML = '';
+            }
+            return;
+        }
+
+        const totalPages = Math.max(1, Math.ceil(filtered.length / SAVED_PER_PAGE));
+        savedCurrentPage = Math.min(Math.max(1, savedCurrentPage), totalPages);
+        const startIdx = (savedCurrentPage - 1) * SAVED_PER_PAGE;
+        const pageItems = filtered.slice(startIdx, startIdx + SAVED_PER_PAGE);
+
+        container.innerHTML = pageItems.map(favorite => `
             <div class="listing-card" onclick="openPropertyModal(${favorite.listing_id})" data-property-id="${favorite.listing_id}" data-property-type="${normalizePropertyTypeKey(favorite.property_type)}">
                 <div class="listing-card-image">
                     <img class="img-fluid" src="${escapeHtml(favorite.image_url || '<?= base_url('default1.png') ?>')}" alt="${escapeHtml(favorite.title)}" onerror="this.onerror=null;this.src='<?= base_url('default1.png') ?>';">
@@ -101,7 +144,19 @@
             });
         });
 
-        applyListingFilters();
+        if (typeof window.renderBuyerPaginationBar === 'function' && paginationEl) {
+            window.renderBuyerPaginationBar(paginationEl, {
+                page: savedCurrentPage,
+                perPage: SAVED_PER_PAGE,
+                total: filtered.length,
+                itemLabel: 'saved properties',
+                onPageChange: (nextPage) => {
+                    savedCurrentPage = nextPage;
+                    renderSavedPage();
+                    document.getElementById('section-saved')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        }
     }
 
     function normalizePropertyTypeKey(propertyType) {

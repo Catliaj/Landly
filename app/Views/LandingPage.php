@@ -942,12 +942,12 @@ $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JS
             position: fixed;
             inset: 0;
             z-index: 1200;
-            background: rgba(11, 28, 20, 0.72);
-            backdrop-filter: blur(8px);
+            background: rgba(17, 24, 39, 0.62);
+            backdrop-filter: blur(6px);
             display: none;
             align-items: center;
             justify-content: center;
-            padding: 20px;
+            padding: 16px;
         }
 
         .landing-auth-overlay.open {
@@ -956,38 +956,38 @@ $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JS
 
         .landing-auth-card {
             position: relative;
-            width: min(980px, 100%);
-            min-height: 580px;
-            max-height: 92vh;
-            border-radius: 22px;
+            width: min(896px, 100%);
+            max-height: 90vh;
+            border-radius: 16px;
             overflow: hidden;
             background: #ffffff;
             display: grid;
-            grid-template-columns: 1fr 1.15fr;
-            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45);
+            grid-template-columns: 5fr 7fr;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
         }
 
         .landing-auth-left {
             background:
-                linear-gradient(135deg, rgba(19, 78, 53, 0.94) 0%, rgba(24, 106, 72, 0.88) 100%),
+                linear-gradient(155deg, rgba(6, 78, 59, 0.96) 0%, rgba(6, 95, 70, 0.92) 100%),
                 url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=80') center/cover no-repeat;
             color: #ffffff;
-            padding: 38px 36px;
+            padding: 32px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
+            gap: 24px;
         }
 
         .landing-auth-left h2 {
-            font-size: 1.85rem;
+            font-size: 1.65rem;
             font-weight: 800;
-            line-height: 1.2;
-            margin-bottom: 12px;
+            line-height: 1.22;
+            margin-bottom: 10px;
         }
 
         .landing-auth-left p {
-            font-size: 0.9rem;
-            color: rgba(255, 255, 255, 0.88);
+            font-size: 0.88rem;
+            color: rgba(255, 255, 255, 0.86);
             margin-bottom: 20px;
             line-height: 1.55;
         }
@@ -995,37 +995,81 @@ $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JS
         .landing-auth-checks {
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 11px;
             font-size: 0.86rem;
         }
 
         .landing-auth-check {
             display: flex;
             align-items: center;
-            gap: 9px;
-            color: rgba(255, 255, 255, 0.94);
+            gap: 10px;
+            color: rgba(255, 255, 255, 0.95);
+            font-weight: 500;
+        }
+
+        .landing-auth-left-toggle {
+            padding-top: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.16);
+            font-size: 0.83rem;
+            color: rgba(255, 255, 255, 0.85);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            align-items: flex-start;
+        }
+
+        .landing-auth-left-toggle button {
+            background: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            border-radius: 8px;
+            padding: 7px 14px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        .landing-auth-left-toggle button:hover {
+            background: rgba(255, 255, 255, 0.24);
         }
 
         .landing-auth-right {
-            padding: 32px 36px;
             overflow-y: auto;
-            max-height: 92vh;
+            max-height: 90vh;
             display: flex;
             flex-direction: column;
-            justify-content: center;
+            background: #ffffff;
         }
 
-        .landing-auth-right h3 {
-            font-size: 1.55rem;
+        .landing-auth-sticky-head {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: #ffffff;
+            border-bottom: 1px solid #f3f4f6;
+            padding: 18px 28px 14px;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .landing-auth-sticky-head h3 {
+            font-size: 1.35rem;
             font-weight: 800;
             color: #111827;
-            margin-bottom: 4px;
+            margin: 0 0 2px;
         }
 
         .landing-auth-sub {
-            font-size: 0.88rem;
+            font-size: 0.84rem;
             color: #6b7280;
-            margin-bottom: 18px;
+            margin: 0;
+        }
+
+        .landing-auth-body {
+            padding: 18px 28px 24px;
         }
 
         .landing-auth-field {
@@ -1040,7 +1084,10 @@ $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JS
             margin-bottom: 5px;
         }
 
-        .landing-auth-field input {
+        .landing-auth-field input[type="text"],
+        .landing-auth-field input[type="email"],
+        .landing-auth-field input[type="tel"],
+        .landing-auth-field input[type="password"] {
             width: 100%;
             padding: 10px 13px;
             border-radius: 10px;
@@ -1049,12 +1096,40 @@ $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JS
             color: #111827;
             font-size: 0.88rem;
             outline: none;
+            box-sizing: border-box;
         }
 
         .landing-auth-field input:focus {
             background: #ffffff;
-            border-color: #186a48;
-            box-shadow: 0 0 0 3px rgba(24, 106, 72, 0.14);
+            border-color: #047857;
+            box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.14);
+        }
+
+        .landing-pw-wrap {
+            position: relative;
+        }
+
+        .landing-pw-wrap input {
+            padding-right: 42px !important;
+        }
+
+        .landing-pw-toggle {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #6b7280;
+            cursor: pointer;
+            padding: 4px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .landing-pw-toggle:hover {
+            color: #111827;
         }
 
         .landing-auth-row {
@@ -1075,27 +1150,94 @@ $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JS
         }
 
         .landing-auth-pill {
-            padding: 8px 10px;
+            padding: 9px 10px;
             border-radius: 8px;
             border: none;
             background: transparent;
             color: #374151;
-            font-size: 0.82rem;
+            font-size: 0.8rem;
             font-weight: 700;
             cursor: pointer;
+            transition: all 0.15s ease;
         }
 
         .landing-auth-pill.active {
-            background: #186a48;
+            background: #065f46;
             color: #ffffff;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+        }
+
+        .landing-dropzone {
+            position: relative;
+            border: 2px dashed #d1d5db;
+            border-radius: 12px;
+            padding: 12px 10px;
+            background: #f9fafb;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .landing-dropzone:hover {
+            border-color: #047857;
+            background: #ecfdf5;
+        }
+
+        .landing-dropzone.has-file {
+            border-color: #047857;
+            background: #f0fdf4;
+        }
+
+        .landing-dropzone input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+            width: 100%;
+            height: 100%;
+        }
+
+        .landing-dropzone-title {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .landing-dropzone-hint {
+            font-size: 0.71rem;
+            color: #6b7280;
+            word-break: break-word;
+        }
+
+        .landing-seller-kyc-box {
+            padding: 12px;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 12px;
+            margin-bottom: 12px;
+        }
+
+        .landing-seller-kyc-title {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #065f46;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
         }
 
         .landing-auth-alert {
             display: none;
-            padding: 9px 12px;
-            border-radius: 8px;
+            padding: 10px 12px;
+            border-radius: 10px;
             font-size: 0.82rem;
-            margin-bottom: 12px;
+            font-weight: 600;
+            margin-bottom: 14px;
         }
 
         .landing-auth-alert.error {
@@ -1122,38 +1264,42 @@ $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JS
         .landing-auth-switch button {
             background: none;
             border: none;
-            color: #186a48;
+            color: #065f46;
             font-weight: 700;
             cursor: pointer;
         }
 
-        @media (max-width: 780px) {
+        @media (max-width: 767px) {
             .landing-auth-card {
                 grid-template-columns: 1fr;
             }
             .landing-auth-left {
                 display: none;
             }
+            .landing-auth-row {
+                grid-template-columns: 1fr;
+            }
+            .landing-auth-sticky-head,
+            .landing-auth-body {
+                padding-left: 18px;
+                padding-right: 18px;
+            }
         }
 
         .landing-auth-close {
-            position: absolute;
-            top: 14px;
-            right: 14px;
-            z-index: 10;
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
+            flex-shrink: 0;
+            width: 34px;
+            height: 34px;
+            border-radius: 9999px;
             border: 1px solid #e5e7eb;
             background: #ffffff;
             color: #111827;
-            font-size: 1.25rem;
+            font-size: 1.2rem;
             line-height: 1;
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
         }
 
         .landing-auth-close:hover {
@@ -1455,8 +1601,6 @@ $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JS
 
     <div class="landing-auth-overlay" id="landingAuthModalOverlay" aria-hidden="true">
         <div class="landing-auth-card" role="dialog" aria-modal="true" aria-label="Sign in or create account">
-            <button type="button" class="landing-auth-close" id="landingAuthClose" aria-label="Close">&times;</button>
-
             <div class="landing-auth-left">
                 <div style="display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:1.25rem;">
                     <svg width="28" height="28" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 4H13V25H30V32H6V4Z" fill="#FFFFFF"/><path d="M15 4H21V18H30V23H15V4Z" fill="#95D5B2"/></svg>
@@ -1464,106 +1608,151 @@ $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JS
                 </div>
 
                 <div>
-                    <h2 id="landingAuthLeftTitle">Secure your place in the Nasugbu land marketplace.</h2>
+                    <h2 id="landingAuthLeftTitle">Join the Nasugbu Land Marketplace</h2>
                     <p id="landingAuthLeftSub">Access verified agricultural, residential, and coastal properties in Batangas.</p>
                     <div class="landing-auth-checks">
                         <div class="landing-auth-check">&#10003; Verified Land Titles &amp; Mapping</div>
-                        <div class="landing-auth-check">&#10003; Direct Buyer-Seller Transactions</div>
+                        <div class="landing-auth-check">&#10003; Direct Buyer&ndash;Seller Transactions</div>
                         <div class="landing-auth-check">&#10003; Secure Document Vault &amp; KYC</div>
                     </div>
                 </div>
 
-                <div style="font-size:0.78rem;color:rgba(255,255,255,0.75);">
-                    Nasugbu, Batangas, Philippines
+                <div class="landing-auth-left-toggle">
+                    <span id="landingLeftToggleHint">Already have an account?</span>
+                    <button type="button" id="landingLeftToggleBtn">Sign In</button>
                 </div>
             </div>
 
             <div class="landing-auth-right">
-                <div class="landing-auth-alert" id="landingAuthAlert"></div>
-
-                <!-- Login Panel -->
-                <div id="landingLoginPanel">
-                    <h3>Welcome back</h3>
-                    <p class="landing-auth-sub">Enter your credentials to access your account</p>
-                    <form id="landingLoginForm" action="<?= base_url('auth/login') ?>" method="post">
-                        <?= csrf_field() ?>
-                        <div class="landing-auth-field">
-                            <label for="landing-login-email">Email address</label>
-                            <input id="landing-login-email" name="email" type="email" placeholder="you@example.com" required />
-                        </div>
-                        <div class="landing-auth-field">
-                            <label for="landing-login-password">Password</label>
-                            <input id="landing-login-password" name="password" type="password" placeholder="Enter your password" required />
-                        </div>
-                        <button type="submit" class="btn-emerald" id="landingLoginSubmit" style="width:100%;justify-content:center;padding:12px;margin-top:6px;">Sign In</button>
-                    </form>
-                    <div class="landing-auth-switch">
-                        Don't have an account? <button type="button" id="landingSwitchToSignup">Create one</button>
+                <div class="landing-auth-sticky-head">
+                    <div>
+                        <h3 id="landingAuthHeadTitle">Welcome back</h3>
+                        <p class="landing-auth-sub" id="landingAuthHeadSub">Enter your credentials to access your account</p>
                     </div>
+                    <button type="button" class="landing-auth-close" id="landingAuthClose" aria-label="Close">&times;</button>
                 </div>
 
-                <!-- Signup Panel -->
-                <div id="landingSignupPanel" style="display:none;">
-                    <h3>Create account</h3>
-                    <p class="landing-auth-sub">Join the Nasugbu land marketplace</p>
+                <div class="landing-auth-body">
+                    <div class="landing-auth-alert" id="landingAuthAlert"></div>
 
-                    <div class="landing-auth-pills">
-                        <button type="button" class="landing-auth-pill active" id="landingRoleBuyer">Buyer</button>
-                        <button type="button" class="landing-auth-pill" id="landingRoleSeller">Seller</button>
+                    <!-- Login Panel -->
+                    <div id="landingLoginPanel">
+                        <form id="landingLoginForm" action="<?= base_url('auth/login') ?>" method="post">
+                            <?= csrf_field() ?>
+                            <div class="landing-auth-field">
+                                <label for="landing-login-email">Email Address</label>
+                                <input id="landing-login-email" name="email" type="email" placeholder="you@example.com" required />
+                            </div>
+                            <div class="landing-auth-field">
+                                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+                                    <label for="landing-login-password" style="margin:0;">Password</label>
+                                    <a href="<?= base_url('auth') ?>" style="font-size:0.75rem;font-weight:600;color:#065f46;text-decoration:none;">Forgot password?</a>
+                                </div>
+                                <div class="landing-pw-wrap">
+                                    <input id="landing-login-password" name="password" type="password" placeholder="Enter your password" required />
+                                    <button type="button" class="landing-pw-toggle" data-toggle-pw="landing-login-password" aria-label="Toggle password visibility">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                    </button>
+                                </div>
+                            </div>
+                            <label style="display:inline-flex;align-items:center;gap:8px;font-size:0.82rem;color:#4b5563;margin:4px 0 14px;cursor:pointer;">
+                                <input type="checkbox" name="remember_me" value="1" style="accent-color:#065f46;">
+                                <span>Remember me</span>
+                            </label>
+                            <button type="submit" class="btn-emerald" id="landingLoginSubmit" style="width:100%;justify-content:center;padding:12px;">Sign In</button>
+                        </form>
+                        <div class="landing-auth-switch">
+                            Don't have an account? <button type="button" id="landingSwitchToSignup">Create one</button>
+                        </div>
                     </div>
 
-                    <form id="landingSignupForm" action="<?= base_url('auth/signup/buyer') ?>" method="post" enctype="multipart/form-data">
-                        <?= csrf_field() ?>
-                        <input type="hidden" name="role" id="landingSignupRole" value="buyer" />
-
-                        <div class="landing-auth-row">
-                            <div class="landing-auth-field">
-                                <label for="landing-fn">First Name *</label>
-                                <input id="landing-fn" name="first_name" type="text" placeholder="Juan" required />
-                            </div>
-                            <div class="landing-auth-field">
-                                <label for="landing-ln">Last Name *</label>
-                                <input id="landing-ln" name="last_name" type="text" placeholder="Dela Cruz" required />
-                            </div>
+                    <!-- Signup Panel -->
+                    <div id="landingSignupPanel" style="display:none;">
+                        <div class="landing-auth-pills">
+                            <button type="button" class="landing-auth-pill active" id="landingRoleBuyer">Buyer (Browse &amp; Inquire)</button>
+                            <button type="button" class="landing-auth-pill" id="landingRoleSeller">Seller (List &amp; Verify Land)</button>
                         </div>
 
-                        <div class="landing-auth-row">
-                            <div class="landing-auth-field">
-                                <label for="landing-em">Email Address *</label>
-                                <input id="landing-em" name="email" type="email" placeholder="you@example.com" required />
+                        <form id="landingSignupForm" action="<?= base_url('auth/signup/buyer') ?>" method="post" enctype="multipart/form-data">
+                            <?= csrf_field() ?>
+                            <input type="hidden" name="role" id="landingSignupRole" value="buyer" />
+
+                            <div class="landing-auth-row">
+                                <div class="landing-auth-field">
+                                    <label for="landing-fn">First Name *</label>
+                                    <input id="landing-fn" name="first_name" type="text" placeholder="Juan" required />
+                                </div>
+                                <div class="landing-auth-field">
+                                    <label for="landing-ln">Last Name *</label>
+                                    <input id="landing-ln" name="last_name" type="text" placeholder="Dela Cruz" required />
+                                </div>
                             </div>
-                            <div class="landing-auth-field">
-                                <label for="landing-ph">Phone Number *</label>
-                                <input id="landing-ph" name="phone" type="tel" placeholder="+63 917 123 4567" required />
+
+                            <div class="landing-auth-row">
+                                <div class="landing-auth-field">
+                                    <label for="landing-em">Email Address *</label>
+                                    <input id="landing-em" name="email" type="email" placeholder="you@example.com" required />
+                                </div>
+                                <div class="landing-auth-field">
+                                    <label for="landing-ph">Phone Number (+63) *</label>
+                                    <input id="landing-ph" name="phone" type="tel" placeholder="+63 917 123 4567" required />
+                                </div>
                             </div>
-                        </div>
 
-                        <div class="landing-auth-field">
-                            <label for="landing-pw">Password *</label>
-                            <input id="landing-pw" name="password" type="password" placeholder="At least 8 characters" required />
-                        </div>
-
-                        <div class="landing-auth-row">
                             <div class="landing-auth-field">
-                                <label for="landing-id">Valid Government ID *</label>
-                                <input id="landing-id" name="valid_id" type="file" accept="image/*,.pdf" required />
+                                <label for="landing-pw">Password *</label>
+                                <div class="landing-pw-wrap">
+                                    <input id="landing-pw" name="password" type="password" placeholder="At least 8 characters" required />
+                                    <button type="button" class="landing-pw-toggle" data-toggle-pw="landing-pw" aria-label="Toggle password visibility">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                    </button>
+                                </div>
                             </div>
-                            <div class="landing-auth-field">
-                                <label for="landing-photo">Profile Photo (Optional)</label>
-                                <input id="landing-photo" name="profile_image" type="file" accept="image/*" />
+
+                            <!-- Buyer Upload Dropzones -->
+                            <div id="landingBuyerUploadsWrap" class="landing-auth-row" style="margin-bottom:12px;">
+                                <div class="landing-dropzone" data-dropzone>
+                                    <input id="landing-id" name="valid_id" type="file" accept="image/*,.pdf" required />
+                                    <span class="landing-dropzone-title">Valid Government ID *</span>
+                                    <span class="landing-dropzone-hint" data-dz-hint>Click or drop JPG, PNG, PDF</span>
+                                </div>
+                                <div class="landing-dropzone" data-dropzone>
+                                    <input id="landing-photo" name="profile_image" type="file" accept="image/*" />
+                                    <span class="landing-dropzone-title">Profile Photo (Optional)</span>
+                                    <span class="landing-dropzone-hint" data-dz-hint>Click or drop JPG, PNG</span>
+                                </div>
                             </div>
+
+                            <!-- Seller KYC Verification Box -->
+                            <div id="landingSellerSelfieWrap" class="landing-seller-kyc-box" style="display:none;">
+                                <div class="landing-seller-kyc-title">&#128737;&#65039; Seller Verification Requirement (KYC)</div>
+                                <div class="landing-auth-row">
+                                    <div class="landing-dropzone" data-dropzone>
+                                        <input id="landing-seller-id" name="valid_id" type="file" accept="image/*,.pdf" disabled />
+                                        <span class="landing-dropzone-title">Valid Government ID *</span>
+                                        <span class="landing-dropzone-hint" data-dz-hint>Click or drop JPG, PNG, PDF</span>
+                                    </div>
+                                    <div class="landing-dropzone" data-dropzone>
+                                        <input id="landing-selfie" name="selfie_with_id" type="file" accept="image/*,.pdf" disabled />
+                                        <span class="landing-dropzone-title">Selfie With Valid ID *</span>
+                                        <span class="landing-dropzone-hint" data-dz-hint>Click or drop clear selfie</span>
+                                    </div>
+                                </div>
+                                <div style="margin-top:8px;">
+                                    <div class="landing-dropzone" data-dropzone style="padding:10px;">
+                                        <input id="landing-seller-photo" name="profile_image" type="file" accept="image/*" disabled />
+                                        <span class="landing-dropzone-title">Profile Photo (Optional)</span>
+                                        <span class="landing-dropzone-hint" data-dz-hint>Click or drop JPG, PNG</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn-emerald" id="landingSignupSubmit" style="width:100%;justify-content:center;padding:12px;margin-top:4px;">Create Buyer Account</button>
+                        </form>
+
+                        <div class="landing-auth-switch">
+                            Already have an account? <button type="button" id="landingSwitchToLogin">Sign In</button>
                         </div>
-
-                        <div class="landing-auth-field" id="landingSellerSelfieWrap" style="display:none;padding:10px;background:#f3f9f5;border:1px solid #b7dcc6;border-radius:10px;">
-                            <label for="landing-selfie" style="color:#134e35;">Seller Requirement: Selfie With Valid ID *</label>
-                            <input id="landing-selfie" name="selfie_with_id" type="file" accept="image/*,.pdf" disabled />
-                        </div>
-
-                        <button type="submit" class="btn-emerald" id="landingSignupSubmit" style="width:100%;justify-content:center;padding:12px;margin-top:4px;">Create Buyer Account</button>
-                    </form>
-
-                    <div class="landing-auth-switch">
-                        Already have an account? <button type="button" id="landingSwitchToLogin">Sign in</button>
                     </div>
                 </div>
             </div>
@@ -1739,7 +1928,16 @@ $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JS
             const roleSellerBtn = document.getElementById('landingRoleSeller');
             const signupRoleInput = document.getElementById('landingSignupRole');
             const sellerSelfieWrap = document.getElementById('landingSellerSelfieWrap');
+            const buyerUploadsWrap = document.getElementById('landingBuyerUploadsWrap');
+            const buyerIdInput = document.getElementById('landing-id');
+            const buyerPhotoInput = document.getElementById('landing-photo');
+            const sellerIdInput = document.getElementById('landing-seller-id');
             const sellerSelfieInput = document.getElementById('landing-selfie');
+            const sellerPhotoInput = document.getElementById('landing-seller-photo');
+            const headTitleEl = document.getElementById('landingAuthHeadTitle');
+            const headSubEl = document.getElementById('landingAuthHeadSub');
+            const leftToggleHint = document.getElementById('landingLeftToggleHint');
+            const leftToggleBtn = document.getElementById('landingLeftToggleBtn');
             const signupSubmitBtn = document.getElementById('landingSignupSubmit');
             const loginForm = document.getElementById('landingLoginForm');
             const signupForm = document.getElementById('landingSignupForm');
@@ -1761,6 +1959,10 @@ $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JS
                 const isSignup = mode === 'signup';
                 if (loginPanel) loginPanel.style.display = isSignup ? 'none' : 'block';
                 if (signupPanel) signupPanel.style.display = isSignup ? 'block' : 'none';
+                if (headTitleEl) headTitleEl.textContent = isSignup ? 'Create account' : 'Welcome back';
+                if (headSubEl) headSubEl.textContent = isSignup ? 'Join the Nasugbu land marketplace' : 'Enter your credentials to access your account';
+                if (leftToggleHint) leftToggleHint.textContent = isSignup ? 'Already have an account?' : "Don't have an account yet?";
+                if (leftToggleBtn) leftToggleBtn.textContent = isSignup ? 'Sign In' : 'Create Account';
             }
 
             function setSignupRole(role) {
@@ -1769,13 +1971,43 @@ $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JS
                 roleSellerBtn?.classList.toggle('active', isSeller);
                 if (signupRoleInput) signupRoleInput.value = isSeller ? 'seller' : 'buyer';
                 if (signupForm) signupForm.action = isSeller ? '<?= base_url('auth/signup/seller') ?>' : '<?= base_url('auth/signup/buyer') ?>';
+
+                if (buyerUploadsWrap) buyerUploadsWrap.style.display = isSeller ? 'none' : 'grid';
+                if (buyerIdInput) { buyerIdInput.disabled = isSeller; buyerIdInput.required = !isSeller; }
+                if (buyerPhotoInput) { buyerPhotoInput.disabled = isSeller; }
+
                 if (sellerSelfieWrap) sellerSelfieWrap.style.display = isSeller ? 'block' : 'none';
-                if (sellerSelfieInput) {
-                    sellerSelfieInput.disabled = !isSeller;
-                    sellerSelfieInput.required = isSeller;
-                }
+                if (sellerIdInput) { sellerIdInput.disabled = !isSeller; sellerIdInput.required = isSeller; }
+                if (sellerSelfieInput) { sellerSelfieInput.disabled = !isSeller; sellerSelfieInput.required = isSeller; }
+                if (sellerPhotoInput) { sellerPhotoInput.disabled = !isSeller; }
+
                 if (signupSubmitBtn) signupSubmitBtn.textContent = isSeller ? 'Create Seller Account' : 'Create Buyer Account';
             }
+
+            document.querySelectorAll('[data-toggle-pw]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const input = document.getElementById(btn.getAttribute('data-toggle-pw') || '');
+                    if (!input) return;
+                    input.type = input.type === 'password' ? 'text' : 'password';
+                });
+            });
+
+            document.querySelectorAll('[data-dropzone] input[type="file"]').forEach((fileInput) => {
+                fileInput.addEventListener('change', () => {
+                    const dz = fileInput.closest('[data-dropzone]');
+                    const hint = dz?.querySelector('[data-dz-hint]');
+                    const file = fileInput.files && fileInput.files[0];
+                    if (dz) dz.classList.toggle('has-file', Boolean(file));
+                    if (hint) {
+                        hint.textContent = file ? file.name : 'Click or drop file';
+                    }
+                });
+            });
+
+            leftToggleBtn?.addEventListener('click', () => {
+                const isSignupVisible = signupPanel && signupPanel.style.display !== 'none';
+                setModalMode(isSignupVisible ? 'login' : 'signup');
+            });
 
             function openLandingAuthModal(mode) {
                 if (!authOverlay) return;
@@ -1834,10 +2066,18 @@ $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JS
                         headers: { 'X-Requested-With': 'XMLHttpRequest' }
                     });
                     if (res.ok) {
+                        const wasSeller = (signupRoleInput?.value || 'buyer') === 'seller';
                         signupForm.reset();
+                        document.querySelectorAll('[data-dropzone]').forEach((dz) => {
+                            dz.classList.remove('has-file');
+                            const hint = dz.querySelector('[data-dz-hint]');
+                            if (hint) hint.textContent = 'Click or drop file';
+                        });
                         setSignupRole('buyer');
                         setModalMode('login');
-                        showAuthAlert('success', 'Account created! You can now sign in.');
+                        showAuthAlert('success', wasSeller
+                            ? 'Registration submitted! Your Seller KYC documents are under review.'
+                            : 'Account created! You can now sign in.');
                         return;
                     }
                     let msg = 'Registration failed. Please check your details.';
