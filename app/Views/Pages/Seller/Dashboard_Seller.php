@@ -14,6 +14,8 @@ $userProfile = $userProfile ?? [
     'verification_label' => 'Not Verified',
     'verification_class' => 'pending',
 ];
+$isSellerVerified = (($userProfile['verification_class'] ?? 'pending') === 'verified');
+$verificationErrorFlash = session()->getFlashdata('verification_error');
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -2860,7 +2862,10 @@ $userProfile = $userProfile ?? [
                             </div>
                         </div>
 
-                        <button type="button" id="sellerHeaderAddListingBtn" onclick="document.querySelector('.nav-item[data-section=&quot;add-listing&quot;]')?.click()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white border-0 shadow-sm cursor-pointer transition-colors">
+                        <button type="button" id="sellerHeaderAddListingBtn"
+                            onclick="<?= $isSellerVerified ? "document.querySelector('.nav-item[data-section=&quot;add-listing&quot;]')?.click()" : "showSellerVerificationRequiredModal()" ?>"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-emerald-800 text-white border-0 shadow-sm transition-colors <?= $isSellerVerified ? 'hover:bg-emerald-900 cursor-pointer' : 'opacity-50 cursor-not-allowed' ?>"
+                            <?= $isSellerVerified ? '' : 'aria-disabled="true" title="KYC verification required to post listings"' ?>>
                             <span>+</span> Add Listing
                         </button>
                     </div>
@@ -2883,6 +2888,24 @@ $userProfile = $userProfile ?? [
                     </div>
                 </div>
             </div>
+
+            <?php if (! $isSellerVerified): ?>
+                <div id="sellerVerificationPendingBanner" class="bg-amber-50 border border-amber-200 text-amber-900 rounded-xl p-4 mb-5 flex items-start gap-3 shadow-xs">
+                    <div class="w-9 h-9 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="8" x2="12" y2="12"></line>
+                            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                        </svg>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="text-sm font-bold text-amber-950">Account Verification Pending</div>
+                        <p class="text-xs sm:text-sm text-amber-900 mt-0.5 mb-0">
+                            <?= ! empty($verificationErrorFlash) ? esc((string) $verificationErrorFlash) : 'You can explore your dashboard and update your profile, but posting new land listings is locked until our Admin team verifies your submitted ID documents.' ?>
+                        </p>
+                    </div>
+                </div>
+            <?php endif; ?>
 
             <!-- Dashboard Section -->
             <?= view('Pages/Seller/Components/DashboardSection', ['sellerListings' => $sellerListings ?? [], 'sellerInquiries' => $sellerInquiries ?? [], 'userProfile' => $userProfile ?? [], 'sellerExtras' => $sellerExtras ?? []]) ?>
@@ -3493,7 +3516,27 @@ $userProfile = $userProfile ?? [
         window.addEventListener('resize', syncSellerSidebarForViewport);
         window.addEventListener('pageshow', syncSellerSidebarForViewport);
 
+        const IS_SELLER_VERIFIED = <?= $isSellerVerified ? 'true' : 'false' ?>;
+
+        function showSellerVerificationRequiredModal() {
+            if (window.LandlyModal && typeof window.LandlyModal.confirm === 'function') {
+                window.LandlyModal.confirm({
+                    variant: 'warning',
+                    title: 'Verification Required to Post',
+                    message: 'Your seller KYC documents are currently under Admin review. You will be able to post land listings once your account is verified.',
+                    confirmText: 'Got It',
+                    cancelText: 'Close',
+                });
+            } else {
+                alert('Your seller KYC documents are currently under Admin review. You will be able to post land listings once your account is verified.');
+            }
+        }
+
         function showSection(sectionName) {
+            if (!IS_SELLER_VERIFIED && sectionName === 'add-listing') {
+                showSellerVerificationRequiredModal();
+                return;
+            }
             if (!sectionInfo[sectionName]) {
                 sectionName = 'dashboard';
             }

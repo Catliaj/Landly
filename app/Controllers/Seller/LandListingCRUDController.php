@@ -19,6 +19,18 @@ class LandListingCRUDController extends BaseController
             return $this->response->setStatusCode(401)->setJSON(['status' => 'error', 'message' => 'Unauthorized.']);
         }
 
+        $verificationModel = new \App\Models\SellerVerificationModel();
+        $isSellerVerified = $verificationModel
+            ->where('seller_id', $sellerId)
+            ->where('is_verified', 1)
+            ->countAllResults() > 0;
+        if (! $isSellerVerified) {
+            return $this->response->setStatusCode(403)->setJSON([
+                'status' => 'error',
+                'message' => 'Your seller account is currently pending KYC verification. You can browse and manage your profile, but you cannot post land listings until an Admin verifies your Government ID.',
+            ]);
+        }
+
         [$images, $documents] = $this->resolveListingFilesSafe();
         if (empty($images) || empty($documents)) {
             return $this->response->setStatusCode(422)->setJSON(['status' => 'error', 'message' => 'Images and documents are required.']);
@@ -104,6 +116,18 @@ class LandListingCRUDController extends BaseController
             return $this->response->setStatusCode(401)->setJSON(['status' => 'error', 'message' => 'Unauthorized.']);
         }
 
+        $verificationModel = new \App\Models\SellerVerificationModel();
+        $isSellerVerified = $verificationModel
+            ->where('seller_id', $sellerId)
+            ->where('is_verified', 1)
+            ->countAllResults() > 0;
+        if (! $isSellerVerified) {
+            return $this->response->setStatusCode(403)->setJSON([
+                'status' => 'error',
+                'message' => 'Your seller account is currently pending KYC verification. You can browse and manage your profile, but you cannot post land listings until an Admin verifies your Government ID.',
+            ]);
+        }
+
         $model = new \App\Models\LandListings();
         $listing = $model
             ->where('listing_id', $listingId)
@@ -137,6 +161,18 @@ class LandListingCRUDController extends BaseController
         $sellerId = $this->getCurrentUserId();
         if ($sellerId <= 0) {
             return $this->response->setStatusCode(401)->setJSON(['status' => 'error', 'message' => 'Unauthorized.']);
+        }
+
+        $verificationModel = new \App\Models\SellerVerificationModel();
+        $isSellerVerified = $verificationModel
+            ->where('seller_id', $sellerId)
+            ->where('is_verified', 1)
+            ->countAllResults() > 0;
+        if (! $isSellerVerified) {
+            return $this->response->setStatusCode(403)->setJSON([
+                'status' => 'error',
+                'message' => 'Your seller account is currently pending KYC verification. You can browse and manage your profile, but you cannot post land listings until an Admin verifies your Government ID.',
+            ]);
         }
 
         $model = new \App\Models\LandListings();
@@ -303,6 +339,18 @@ class LandListingCRUDController extends BaseController
             return $this->response->setStatusCode(401)->setJSON(['status' => 'error', 'message' => 'Unauthorized.']);
         }
 
+        $verificationModel = new \App\Models\SellerVerificationModel();
+        $isSellerVerified = $verificationModel
+            ->where('seller_id', $sellerId)
+            ->where('is_verified', 1)
+            ->countAllResults() > 0;
+        if (! $isSellerVerified) {
+            return $this->response->setStatusCode(403)->setJSON([
+                'status' => 'error',
+                'message' => 'Your seller account is currently pending KYC verification. You can browse and manage your profile, but you cannot post land listings until an Admin verifies your Government ID.',
+            ]);
+        }
+
         $model = new \App\Models\LandListings();
         $existing = $model
             ->where('listing_id', $listingId)
@@ -329,6 +377,18 @@ class LandListingCRUDController extends BaseController
         $sellerId = $this->getCurrentUserId();
         if ($sellerId <= 0) {
             return $this->response->setStatusCode(401)->setJSON(['status' => 'error', 'message' => 'Unauthorized.']);
+        }
+
+        $verificationModel = new \App\Models\SellerVerificationModel();
+        $isSellerVerified = $verificationModel
+            ->where('seller_id', $sellerId)
+            ->where('is_verified', 1)
+            ->countAllResults() > 0;
+        if (! $isSellerVerified) {
+            return $this->response->setStatusCode(403)->setJSON([
+                'status' => 'error',
+                'message' => 'Your seller account is currently pending KYC verification. You can browse and manage your profile, but you cannot post land listings until an Admin verifies your Government ID.',
+            ]);
         }
 
         $model = new \App\Models\LandListings();

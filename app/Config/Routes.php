@@ -7,6 +7,7 @@ use CodeIgniter\Router\RouteCollection;
  */
 $routes->get('/', 'Home::index');
 $routes->get('auth', 'Home::auth');
+$routes->get('listings/(:num)', 'Home::listingDetail/$1');
 $routes->get('logout', 'Auth\AuthController::logout');
 $routes->group('account', function ($routes) {
     $routes->get('profile', 'AccountProfileController::show');
@@ -72,8 +73,8 @@ $routes->group('buyer', function ($routes) {
     $routes->post('profile/reset', 'Buyer\BuyerProfileController::delete');
 
     // Land listing routes for buyers
-    $routes->get('listings', 'Buyer\LandListingController::listAll');
-    $routes->get('listings/(:num)', 'Buyer\LandListingController::view/$1');
+    $routes->get('listings', 'Buyer\DashboardController::index');
+    $routes->get('listings/(:num)', 'Home::listingDetail/$1');
     $routes->post('listings/track-view', 'Buyer\DashboardController::trackListingView');
     
     // Favorites routes

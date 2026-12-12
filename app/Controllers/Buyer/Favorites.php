@@ -45,11 +45,13 @@ class Favorites extends BaseController
             return $this->response->setStatusCode(400)->setJSON(['error' => 'Listing ID is required']);
         }
 
-        // Check if listing exists
+        // Check if listing exists and is verified for public/buyer access
         $listingModel = model('LandListings');
         $listing = $listingModel->find($listingId);
-        if (!$listing) {
-            return $this->response->setStatusCode(404)->setJSON(['error' => 'Listing not found']);
+        $isVerifiedListing = $listing && in_array(strtolower(trim((string) ($listing['is_verified_listing'] ?? ''))), ['true', '1'], true);
+        $statusNorm = strtolower(trim((string) ($listing['listing_status'] ?? '')));
+        if (! $listing || ! $isVerifiedListing || in_array($statusNorm, ['suspended', 'draft', 'rejected', 'pending'], true)) {
+            return $this->response->setStatusCode(404)->setJSON(['error' => 'This listing is unavailable or pending verification.']);
         }
 
         $favoriteModel = model('BuyerFavoriteModel');

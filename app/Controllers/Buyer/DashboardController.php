@@ -202,6 +202,7 @@ class DashboardController extends BaseController
         $listingExists = $db->table('land_listings')
             ->select('listing_id')
             ->where('listing_id', $listingId)
+            ->whereIn('is_verified_listing', ['true', '1'])
             ->limit(1)
             ->get()
             ->getRowArray();
@@ -425,15 +426,14 @@ class DashboardController extends BaseController
             ->select('land_listings.*, users.first_name, users.last_name, users.email, users.created_at AS seller_created_at, listing_locations.latitude AS listing_latitude, listing_locations.longitude AS listing_longitude')
             ->join('users', 'users.user_id = land_listings.seller_id', 'left')
             ->join('listing_locations', 'listing_locations.listing_id = land_listings.listing_id', 'left')
-            ->where('land_listings.is_verified_listing', 'true')
+            ->whereIn('land_listings.is_verified_listing', ['true', '1'])
             ->orderBy('land_listings.created_at', 'DESC')
             ->findAll();
 
-        // Exclude listings that have been explicitly marked as sold by the seller.
-        // Keep listings with status 'closed' (e.g., closed inquiry threads) visible to buyers.
+        // Exclude listings that are sold, suspended, draft, rejected, or pending.
         $rows = array_values(array_filter($rows, static function (array $r): bool {
             $status = strtolower(trim((string) ($r['listing_status'] ?? '')));
-            return $status !== 'sold';
+            return ! in_array($status, ['sold', 'suspended', 'draft', 'rejected', 'pending'], true);
         }));
 
         $rows = array_values(array_filter($rows, fn(array $row): bool => $this->isNasugbuListing($row)));
@@ -470,6 +470,7 @@ class DashboardController extends BaseController
         $primaryImages = $this->getPrimaryImagesByListing($listingIds);
         $listingImagePaths = $this->getListingImagesByListing($listingIds);
         $sellerListingCounts = $this->getSellerListingCounts($sellerIds);
+        $sellerVerifiedMap = $this->getSellerVerificationMap($sellerIds);
 
         $browseListings = [];
         $browsePropertyData = [];
@@ -560,7 +561,7 @@ class DashboardController extends BaseController
                     'initials' => $sellerInitials,
                     'phone' => 'N/A',
                     'email' => trim((string) ($row['email'] ?? 'N/A')),
-                    'verified' => true,
+                    'verified' => ! empty($sellerVerifiedMap[(int) ($row['seller_id'] ?? 0)]),
                     'listings' => (int) ($sellerListingCounts[(int) ($row['seller_id'] ?? 0)] ?? 0),
                     'memberSince' => $this->formatMemberSince((string) ($row['seller_created_at'] ?? '')),
                 ],
@@ -584,8 +585,8 @@ class DashboardController extends BaseController
         $normalizedFilters = $this->normalizeBrowseFilters($filters);
         $this->applyBrowseFiltersToBuilder($builder, $normalizedFilters);
 
-        // Exclude listings that have been marked as sold so buyers no longer see them.
-        $builder->where('land_listings.listing_status !=', 'sold');
+        // Exclude listings that are sold, suspended, draft, rejected, or pending.
+        $builder->where("LOWER(TRIM(COALESCE(land_listings.listing_status, ''))) NOT IN ('sold', 'suspended', 'draft', 'rejected', 'pending')", null, false);
 
         $countBuilder = clone $builder;
         $total = (int) $countBuilder->countAllResults();
@@ -649,6 +650,7 @@ class DashboardController extends BaseController
         $primaryImages = $this->getPrimaryImagesByListing($listingIds);
         $listingImagePaths = $this->getListingImagesByListing($listingIds);
         $sellerListingCounts = $this->getSellerListingCounts($sellerIds);
+        $sellerVerifiedMap = $this->getSellerVerificationMap($sellerIds);
 
         $browseListings = [];
         $browsePropertyData = [];
@@ -739,7 +741,7 @@ class DashboardController extends BaseController
                     'initials' => $sellerInitials,
                     'phone' => 'N/A',
                     'email' => trim((string) ($row['email'] ?? 'N/A')),
-                    'verified' => true,
+                    'verified' => ! empty($sellerVerifiedMap[(int) ($row['seller_id'] ?? 0)]),
                     'listings' => (int) ($sellerListingCounts[(int) ($row['seller_id'] ?? 0)] ?? 0),
                     'memberSince' => $this->formatMemberSince((string) ($row['seller_created_at'] ?? '')),
                 ],
@@ -778,7 +780,8 @@ class DashboardController extends BaseController
 
     private function applyBrowseFiltersToBuilder(object $builder, array $filters): void
     {
-        $builder->where('land_listings.is_verified_listing', 'true')
+        $builder->whereIn('land_listings.is_verified_listing', ['true', '1'])
+            ->where("LOWER(TRIM(COALESCE(land_listings.listing_status, ''))) NOT IN ('sold', 'suspended', 'draft', 'rejected', 'pending')", null, false)
             ->where('land_listings.province', 'Batangas')
             ->where('land_listings.city', 'Nasugbu');
 
@@ -878,7 +881,8 @@ class DashboardController extends BaseController
 
         $rows = $db->table('land_listings')
             ->select('barangay, price, developing_area')
-            ->where('is_verified_listing', 'true')
+            ->whereIn('is_verified_listing', ['true', '1'])
+            ->where("LOWER(TRIM(COALESCE(listing_status, ''))) NOT IN ('sold', 'suspended', 'draft', 'rejected', 'pending')", null, false)
             ->where('province', 'Batangas')
             ->where('city', 'Nasugbu')
             ->orderBy('barangay', 'ASC')
@@ -1011,6 +1015,36 @@ class DashboardController extends BaseController
         }
 
         return $counts;
+    }
+
+    private function getSellerVerificationMap(array $sellerIds): array
+    {
+        if ($sellerIds === []) {
+            return [];
+        }
+
+        $db = Database::connect();
+        if (! $db->tableExists('seller_verification_documents')) {
+            return [];
+        }
+
+        $rows = $db->table('seller_verification_documents')
+            ->select('seller_id')
+            ->whereIn('seller_id', $sellerIds)
+            ->where('is_verified', 1)
+            ->groupBy('seller_id')
+            ->get()
+            ->getResultArray();
+
+        $verified = [];
+        foreach ($rows as $row) {
+            $sellerId = (int) ($row['seller_id'] ?? 0);
+            if ($sellerId > 0) {
+                $verified[$sellerId] = true;
+            }
+        }
+
+        return $verified;
     }
 
     private function getListingStatusMeta(string $status): array

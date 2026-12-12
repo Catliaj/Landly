@@ -19,14 +19,112 @@ class Home extends BaseController
         return view('AuthPage');
     }
 
+    public function listingDetail(int $listingId)
+    {
+        $db = Database::connect();
+        $row = $db->table('land_listings l')
+            ->select('l.*, u.first_name, u.last_name, u.email AS seller_email, u.created_at AS seller_created_at, u.profile_photo AS seller_profile_photo, u.profile_picture AS seller_profile_picture, ll.latitude AS listing_latitude, ll.longitude AS listing_longitude')
+            ->join('users u', 'u.user_id = l.seller_id', 'left')
+            ->join('listing_locations ll', 'll.listing_id = l.listing_id', 'left')
+            ->where('l.listing_id', $listingId)
+            ->get()
+            ->getRowArray();
+
+        $viewerId = (int) (session()->get('user_id') ?? 0);
+        $viewerRoles = strtolower((string) (session()->get('roles') ?? ''));
+        $isAdmin = str_contains($viewerRoles, 'admin');
+        $isOwner = $row && $viewerId > 0 && (int) ($row['seller_id'] ?? 0) === $viewerId;
+
+        $isVerifiedListing = $row && in_array(strtolower(trim((string) ($row['is_verified_listing'] ?? ''))), ['true', '1'], true);
+        $statusNorm = strtolower(trim((string) ($row['listing_status'] ?? '')));
+        $isPublicStatus = $row && ! in_array($statusNorm, ['sold', 'suspended', 'draft', 'rejected', 'pending'], true);
+
+        if (! $row || ((! $isVerifiedListing || ! $isPublicStatus) && ! $isOwner && ! $isAdmin)) {
+            return $this->response
+                ->setStatusCode(404)
+                ->setBody(view('ListingUnavailablePage', [
+                    'message' => 'This listing is unavailable or pending verification.',
+                ]));
+        }
+
+        $images = $db->table('listing_images')
+            ->select('image_path, is_primary')
+            ->where('listing_id', $listingId)
+            ->orderBy('is_primary', 'DESC')
+            ->orderBy('image_id', 'ASC')
+            ->get()
+            ->getResultArray();
+
+        $resolvedImages = [];
+        $title = trim((string) ($row['title'] ?? 'Untitled Listing'));
+        foreach ($images as $img) {
+            $resolvedImages[] = $this->resolveListingImageUrl((string) ($img['image_path'] ?? ''), $title);
+        }
+        if ($resolvedImages === []) {
+            $resolvedImages[] = base_url('default1.png');
+        }
+
+        $sellerId = (int) ($row['seller_id'] ?? 0);
+        $sellerVerified = false;
+        if ($sellerId > 0 && $db->tableExists('seller_verification_documents')) {
+            $sellerVerified = $db->table('seller_verification_documents')
+                ->where('seller_id', $sellerId)
+                ->where('is_verified', 1)
+                ->countAllResults() > 0;
+        }
+
+        $sellerName = trim((string) (($row['first_name'] ?? '') . ' ' . ($row['last_name'] ?? '')));
+        $sellerName = $sellerName !== '' ? $sellerName : 'Verified Seller';
+        $parts = array_values(array_filter(preg_split('/\s+/', $sellerName) ?: []));
+        $sellerInitials = '';
+        foreach (array_slice($parts, 0, 2) as $p) {
+            $sellerInitials .= strtoupper(substr($p, 0, 1));
+        }
+        $sellerInitials = $sellerInitials !== '' ? $sellerInitials : 'LS';
+
+        $sellerAvatarRaw = trim((string) ($row['seller_profile_photo'] ?? $row['seller_profile_picture'] ?? ''));
+        $sellerAvatarUrl = '';
+        if ($sellerAvatarRaw !== '') {
+            if (preg_match('#^(?:https?:)?//#i', $sellerAvatarRaw) === 1 || str_starts_with($sellerAvatarRaw, 'data:')) {
+                $sellerAvatarUrl = $sellerAvatarRaw;
+            } elseif (str_starts_with(ltrim(str_replace('\\', '/', $sellerAvatarRaw), '/'), 'uploads/avatars/')) {
+                $sellerAvatarUrl = base_url(ltrim(str_replace('\\', '/', $sellerAvatarRaw), '/'));
+            } else {
+                $sellerAvatarUrl = base_url('media/profile?path=' . rawurlencode($sellerAvatarRaw));
+            }
+        }
+
+        $docStatus = trim((string) ($row['document_status'] ?? ''));
+        if ($docStatus === '') {
+            $docStatus = ! empty($row['is_titled']) ? 'Clean Title (TCT)' : 'Verified Documents';
+        }
+
+        return view('ListingDetailPage', [
+            'listing' => $row,
+            'images' => $resolvedImages,
+            'locationLabel' => $this->formatLocation($row),
+            'propertyTypeLabel' => $this->formatPropertyType((string) ($row['property_type'] ?? '')),
+            'documentStatusLabel' => $docStatus,
+            'isVerifiedListing' => $isVerifiedListing,
+            'seller' => [
+                'name' => $sellerName,
+                'initials' => $sellerInitials,
+                'avatar_url' => $sellerAvatarUrl,
+                'verified' => $sellerVerified,
+                'member_since' => ! empty($row['seller_created_at']) ? date('M Y', strtotime((string) $row['seller_created_at'])) : 'N/A',
+            ],
+        ]);
+    }
+
     private function getRandomAvailableListings(int $limit = 6): array
     {
         $limit = max(1, $limit);
         $listingModel = new LandListings();
 
         $rows = $listingModel
-            ->select('land_listings.listing_id, land_listings.title, land_listings.barangay, land_listings.city, land_listings.province, land_listings.price, land_listings.developing_area, land_listings.property_type, land_listings.listing_status, listing_locations.latitude AS listing_latitude, listing_locations.longitude AS listing_longitude')
+            ->select('land_listings.listing_id, land_listings.title, land_listings.barangay, land_listings.city, land_listings.province, land_listings.price, land_listings.developing_area, land_listings.property_type, land_listings.listing_status, land_listings.is_verified_listing, land_listings.document_status, land_listings.is_titled, listing_locations.latitude AS listing_latitude, listing_locations.longitude AS listing_longitude')
             ->join('listing_locations', 'listing_locations.listing_id = land_listings.listing_id', 'left')
+            ->whereIn('land_listings.is_verified_listing', ['true', '1'])
             ->groupStart()
                 ->where('land_listings.listing_status', 'available')
                 ->orWhere('land_listings.listing_status', 'Available')

@@ -5077,6 +5077,11 @@ $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JS
                         </div>
                     </div>
                     <div class="listing-card-content">
+                        <div style="margin-bottom: 8px;">
+                            <span class="bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-full text-xs font-semibold inline-flex items-center gap-1">
+                                &#10003; Verified Title &amp; Lot
+                            </span>
+                        </div>
                         <h4 class="listing-card-title">${escapeHtml(listing.title || 'Untitled Listing')}</h4>
                         <div class="listing-card-location">
                             <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
@@ -6275,6 +6280,11 @@ $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JS
             
             <div class="modal-content">
                 <div class="modal-header">
+                    <div style="margin-bottom: 8px;">
+                        <span class="bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-full text-xs font-semibold inline-flex items-center gap-1">
+                            &#10003; Admin-Verified Listing
+                        </span>
+                    </div>
                     <h2 id="modalTitle" class="modal-title"></h2>
                     <div class="modal-price-section">
                         <span id="modalPrice" class="modal-price"></span>
@@ -6354,9 +6364,9 @@ $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JS
                         <div class="seller-card-info">
                             <div class="seller-card-name">
                                 <span id="sellerName"></span>
-                                <span id="sellerVerified" class="verified-badge">
+                                <span id="sellerVerified" class="verified-badge bg-emerald-50 text-emerald-800 border border-emerald-200">
                                     <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-                                    Verified
+                                    &#10003; Verified Seller
                                 </span>
                             </div>
                             <div class="seller-card-meta">

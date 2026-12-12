@@ -587,7 +587,7 @@ $browseFilterOptions = $browseFilterOptions ?? [
 
 <section id="section-browse" class="content-section">
     <div class="browse-toolbar">
-        <div class="toolbar-filters">
+        <div class="toolbar-filters" style="display:flex;flex-wrap:wrap;gap:8px;max-width:100%;">
             <button type="button" class="filter-btn active" data-filter="all">All</button>
             <button type="button" class="filter-btn" data-filter="agricultural_land">Agricultural</button>
             <button type="button" class="filter-btn" data-filter="residential_land">Residential</button>
@@ -640,6 +640,11 @@ $browseFilterOptions = $browseFilterOptions ?? [
                         </div>
                     </div>
                     <div class="listing-card-content">
+                        <div style="margin-bottom: 8px;">
+                            <span class="bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-full text-xs font-semibold inline-flex items-center gap-1">
+                                &#10003; Verified Title &amp; Lot
+                            </span>
+                        </div>
                         <h4 class="listing-card-title"><?= esc((string) ($listing['title'] ?? 'Untitled Listing')) ?></h4>
                         <div class="listing-card-location">
                             <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>

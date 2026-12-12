@@ -40,24 +40,26 @@ class AuthController extends BaseController
             ])->setStatusCode(ResponseInterface::HTTP_UNAUTHORIZED);
         }
 
-        // 3️⃣ Seller verification check
+        // 3️⃣ Seller verification check (allow login for pending/unverified accounts; restrict posting in Seller portal)
         $sellerVerified = null;
+        $verificationStatus = 'verified';
 
-        if (strpos($user['roles'], 'seller') !== false) {
-
-            $verification = $sellerModel
+        if (strpos((string) ($user['roles'] ?? ''), 'seller') !== false) {
+            $verifiedCount = $sellerModel
                 ->where('seller_id', $user['user_id'])
-                ->first();
+                ->where('is_verified', 1)
+                ->countAllResults();
+            $totalDocs = $sellerModel
+                ->where('seller_id', $user['user_id'])
+                ->countAllResults();
 
-            $sellerVerified = $verification
-                ? (bool) $verification['is_verified']
-                : false;
-
-            // 🚫 Block unverified seller login (recommended)
-            if (!$sellerVerified) {
-                return $this->response->setJSON([
-                    'message' => 'Seller account not verified yet'
-                ])->setStatusCode(ResponseInterface::HTTP_FORBIDDEN);
+            $sellerVerified = $verifiedCount > 0;
+            if ($sellerVerified) {
+                $verificationStatus = 'verified';
+            } elseif ($totalDocs > 0) {
+                $verificationStatus = 'pending';
+            } else {
+                $verificationStatus = 'unverified';
             }
         }
 
@@ -67,6 +69,7 @@ class AuthController extends BaseController
             'email' => $user['email'],
             'roles' => $user['roles'],
             'seller_verified' => $sellerVerified,
+            'verification_status' => $verificationStatus,
             'logged_in' => true,
         ];
         session()->set($sessionData);

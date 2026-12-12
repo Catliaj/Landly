@@ -122,6 +122,18 @@ class DashboardController extends BaseController
             ]);
         }
 
+        if (($userProfile['verification_class'] ?? 'pending') !== 'verified') {
+            $blockMessage = 'Your seller account is currently pending KYC verification. You can browse and manage your profile, but you cannot post land listings until an Admin verifies your Government ID.';
+            if ($this->request->isAJAX()) {
+                return $this->response->setStatusCode(403)->setJSON([
+                    'status' => 'error',
+                    'message' => $blockMessage,
+                ]);
+            }
+
+            return redirect()->to(base_url('seller/dashboard'))->with('verification_error', $blockMessage);
+        }
+
         [$sellerListings, $listingCounts, $listingPagination, $listingFilters] = $this->getSellerListingsPayload($userId, $this->extractListingFilters());
         $sellerInquiries = $this->getSellerInquiriesPayload($userId);
         $sidebarCounts = $this->getSellerSidebarCounts($userId);

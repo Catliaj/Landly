@@ -1494,7 +1494,7 @@ $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JS
                                          data-lng="<?= esc((string) $lng) ?>">
                                         <div class="split-card-img-wrap">
                                             <img src="<?= esc($imgUrl) ?>" alt="<?= esc($title) ?>" onerror="this.onerror=null;this.src='<?= base_url('default1.png') ?>';">
-                                            <span class="split-card-badge">Verified</span>
+                                            <span class="split-card-badge" style="background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;">&#10003; Verified Title &amp; Lot</span>
                                         </div>
                                         <div class="split-card-body">
                                             <div class="split-card-title"><?= esc($title) ?></div>
