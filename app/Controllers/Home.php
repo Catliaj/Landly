@@ -99,7 +99,21 @@ class Home extends BaseController
             $docStatus = ! empty($row['is_titled']) ? 'Clean Title (TCT)' : 'Verified Documents';
         }
 
+        $barangayLabel = trim((string) ($row['barangay'] ?? 'Nasugbu'));
+        $areaSqm = (float) ($row['developing_area'] ?? 0);
+        $priceVal = (float) ($row['price'] ?? 0);
+        $coverOg = ($resolvedImages[0] ?? '') !== '' && ! str_ends_with($resolvedImages[0], 'default1.png')
+            ? $resolvedImages[0]
+            : base_url('assets/images/og-preview.jpg');
+
         return view('ListingDetailPage', [
+            'page_title' => $title . ' • ' . $barangayLabel . ', Nasugbu | Landly',
+            'meta_title' => $title . ' For Sale in Nasugbu, Batangas',
+            'meta_description' => ($areaSqm > 0 ? number_format($areaSqm) . ' sqm property' : 'Verified land property')
+                . ' in Brgy. ' . $barangayLabel
+                . ($priceVal > 0 ? '. Offered at ₱' . number_format($priceVal) : '')
+                . '. Admin-verified title and survey.',
+            'og_image' => $coverOg,
             'listing' => $row,
             'images' => $resolvedImages,
             'locationLabel' => $this->formatLocation($row),
