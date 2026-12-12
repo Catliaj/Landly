@@ -4857,7 +4857,7 @@ $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JS
         const propertyData = <?= json_encode($browsePropertyData ?? [], $jsonFlags) ?>;
         const browseFilterOptions = <?= json_encode($browseFilterOptions ?? [], $jsonFlags) ?>;
         const geoapifyApiKey = <?= json_encode($geoapifyApiKey, $jsonFlags) ?>;
-        const logoutRedirectUrl = <?= json_encode(base_url('/#listings'), $jsonFlags) ?>;
+        const logoutRedirectUrl = <?= json_encode(base_url('logout'), $jsonFlags) ?>;
         console.info('[Landly Map] Geoapify key loaded:', Boolean(geoapifyApiKey));
         const leafletCdn = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
         const leafletCssCdn = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';

@@ -254,7 +254,7 @@ class DashboardController extends BaseController
         return [
             'full_name' => $fullName,
             'email' => trim((string) ($user['email'] ?? 'N/A')),
-            'avatar_url' => $this->resolveUserProfilePictureUrl((string) ($user['profile_picture'] ?? '')),
+            'avatar_url' => $this->resolveUserProfilePictureUrl((string) ($user['profile_photo'] ?? $user['profile_picture'] ?? '')),
             'initials' => $this->formatInitials($fullName),
             'account_status_label' => $isActive ? 'Active Seller' : 'Inactive Seller',
             'account_status_class' => $isActive ? 'active' : 'inactive',
@@ -272,6 +272,11 @@ class DashboardController extends BaseController
 
         if (preg_match('#^(?:https?:)?//#i', $profilePicture) === 1 || str_starts_with($profilePicture, 'data:')) {
             return $profilePicture;
+        }
+
+        $normalized = ltrim(str_replace('\\', '/', $profilePicture), '/');
+        if (str_starts_with($normalized, 'uploads/avatars/')) {
+            return base_url($normalized);
         }
 
         return base_url('media/profile?path=' . rawurlencode($profilePicture));

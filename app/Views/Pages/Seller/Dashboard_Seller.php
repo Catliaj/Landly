@@ -2750,7 +2750,7 @@ $userProfile = $userProfile ?? [
             <div class="offcanvas-body p-0 d-flex flex-column">
                 <div class="user-profile">
                     <div class="user-info">
-                        <div class="user-avatar">
+                        <div class="user-avatar" id="sellerSidebarAvatar">
                             <?php if (! empty($userProfile['avatar_url'])): ?>
                                 <img src="<?= esc((string) $userProfile['avatar_url']) ?>" alt="<?= esc((string) $userProfile['full_name']) ?>">
                             <?php else: ?>
@@ -2758,7 +2758,7 @@ $userProfile = $userProfile ?? [
                             <?php endif; ?>
                         </div>
                         <div class="user-details">
-                            <h4><?= esc((string) ($userProfile['full_name'] ?? 'Seller')) ?></h4>
+                            <h4 id="sellerSidebarFullName"><?= esc((string) ($userProfile['full_name'] ?? 'Seller')) ?></h4>
                             <div class="verification-badge <?= esc((string) ($userProfile['verification_class'] ?? 'pending')) ?>">
                                 <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" fill="none" stroke-width="2">
                                     <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
@@ -2802,6 +2802,13 @@ $userProfile = $userProfile ?? [
                         </a>
                     </div>
 
+                    <div class="nav-section">
+                        <div class="nav-section-title">Account</div>
+                        <a href="#" class="nav-item" data-section="profile">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            <span>Profile Settings</span>
+                        </a>
+                    </div>
                   
                 </nav>
 
@@ -3017,6 +3024,14 @@ $userProfile = $userProfile ?? [
             </section> -->
 
           
+            <?= view('Components/AccountProfileSection', [
+                'sectionId' => 'section-profile',
+                'sectionClass' => 'content-section',
+                'portalLabel' => 'Seller Portal',
+                'roleBadgeLabel' => (string) ($userProfile['verification_label'] ?? 'Seller'),
+                'sidebarAvatarId' => 'sellerSidebarAvatar',
+                'sidebarNameId' => 'sellerSidebarFullName',
+            ]) ?>
         </main>
     </div>
 
@@ -3125,6 +3140,10 @@ $userProfile = $userProfile ?? [
             'verification': {
                 title: 'Verification',
                 subtitle: 'Complete your seller verification to build trust with buyers.'
+            },
+            'profile': {
+                title: 'Profile Settings',
+                subtitle: 'Manage your personal details, avatar, password, and notification preferences.'
             }
         };
 

@@ -7,6 +7,13 @@ use CodeIgniter\Router\RouteCollection;
  */
 $routes->get('/', 'Home::index');
 $routes->get('auth', 'Home::auth');
+$routes->get('logout', 'Auth\AuthController::logout');
+$routes->group('account', function ($routes) {
+    $routes->get('profile', 'AccountProfileController::show');
+    $routes->post('profile/update', 'AccountProfileController::update');
+    $routes->post('profile/upload-photo', 'AccountProfileController::uploadPhoto');
+    $routes->post('profile/delete-photo', 'AccountProfileController::deletePhoto');
+});
 $routes->get('media/profile', 'MediaController::profile');
 $routes->get('listings/filter', 'Buyer\DashboardController::filterListings');
 
@@ -132,6 +139,19 @@ $routes->group('notifications', function ($routes) {
 // Admin routes
 $routes->group('admin', function ($routes) {
     $routes->get('dashboard', 'Admin\DashboardController::index');
+    $routes->get('users', 'Admin\AdminUsersController::index');
+    $routes->get('users/show/(:num)', 'Admin\AdminUsersController::show/$1');
+    $routes->post('users/create', 'Admin\AdminUsersController::create');
+    $routes->post('users/verify/(:num)', 'Admin\AdminUsersController::verify/$1');
+    $routes->post('users/toggle-status/(:num)', 'Admin\AdminUsersController::toggleStatus/$1');
+    $routes->post('users/delete/(:num)', 'Admin\AdminUsersController::delete/$1');
+    $routes->get('seller-approval', 'Admin\SellerApprovalController::index');
+    $routes->post('seller-approval/approve', 'Admin\SellerApprovalController::approve');
+    $routes->post('seller-approval/reject', 'Admin\SellerApprovalController::reject');
+    $routes->get('listings', 'Admin\AdminListingsController::index');
+    $routes->get('listings/inspect/(:num)', 'Admin\AdminListingsController::inspect/$1');
+    $routes->post('listings/verify/(:num)', 'Admin\AdminListingsController::verify/$1');
+    $routes->post('listings/reject/(:num)', 'Admin\AdminListingsController::reject/$1');
     $routes->get('listings/(:num)/view', 'Admin\DashboardController::viewListing/$1');
     $routes->post('users/(:num)/activate', 'Admin\DashboardController::activateUser/$1');
     $routes->post('users/(:num)/deactivate', 'Admin\DashboardController::deactivateUser/$1');
@@ -147,6 +167,8 @@ $routes->group('admin', function ($routes) {
     $routes->get('document/(:num)/view', 'Admin\DashboardController::getSellerDocument/$1');    
     // Reports management routes
     $routes->get('reports', 'Admin\ReportsController::listReports');
+    $routes->get('reports/show/(:num)', 'Admin\ReportsController::show/$1');
+    $routes->post('reports/resolve/(:num)', 'Admin\ReportsController::resolve/$1');
     $routes->get('reports/(:num)', 'Admin\ReportsController::getReportDetail/$1');
     $routes->post('reports/(:num)/status', 'Admin\ReportsController::updateReportStatus/$1');
     $routes->post('reports/(:num)/suspend', 'Admin\ReportsController::suspendReportAndTargets/$1');

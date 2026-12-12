@@ -81,6 +81,13 @@ class AuthController extends BaseController
        
     }
 
+    public function logout()
+    {
+        $session = session();
+        $session->destroy();
+        return redirect()->to(base_url('/'));
+    }
+
     private function redirectToDashboard($roles)
     {
         if (strpos($roles, 'seller') !== false) {

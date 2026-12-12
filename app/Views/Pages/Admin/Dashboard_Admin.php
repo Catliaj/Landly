@@ -8,6 +8,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { corePlugins: { preflight: false } };</script>
     <script src="<?= base_url('js/landly-modal.js') ?>"></script>
     <style>
         :root {
@@ -912,6 +916,785 @@
         .landly-swal-hide {
             animation: landlyFadeOutDown 0.2s ease-in;
         }
+        /* === LANDLY LIGHT & EMERALD ADMIN THEME (MATCHING SELLER & BUYER SIDEBAR) === */
+        :root {
+            --sidebar-width: 260px;
+            --green-900: #134e35;
+            --green-800: #155c3f;
+            --green-700: #186a48;
+            --green-600: #1f7a52;
+            --cream-100: #111827;
+            --cream-200: #374151;
+            --accent: #186a48;
+            --accent-dark: #134e35;
+        }
+
+        body {
+            background-color: #f7f9f8 !important;
+            color: #111827 !important;
+        }
+
+        body::before {
+            display: none !important;
+        }
+
+        .sidebar {
+            width: var(--sidebar-width) !important;
+            background: #ffffff !important;
+            border-right: 1px solid #e5e7eb !important;
+            color: #111827 !important;
+            box-shadow: 2px 0 12px rgba(17, 24, 39, 0.03) !important;
+            backdrop-filter: none !important;
+        }
+
+        .sidebar-header {
+            padding: 20px !important;
+            border-bottom: 1px solid #e5e7eb !important;
+        }
+
+        .brand {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: flex-start !important;
+            gap: 2px !important;
+            text-decoration: none !important;
+        }
+
+        .brand-logo-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 1.3rem;
+            color: #111827;
+            letter-spacing: -0.02em;
+        }
+
+        .brand-logo-svg {
+            width: 28px;
+            height: 28px;
+            flex-shrink: 0;
+        }
+
+        .brand-subtitle {
+            color: #186a48 !important;
+            font-weight: 600 !important;
+            font-size: 0.68rem !important;
+            letter-spacing: 1.5px !important;
+            text-transform: uppercase !important;
+            margin-top: 2px !important;
+        }
+
+        .user-profile {
+            padding: 16px 20px !important;
+            border-bottom: 1px solid #e5e7eb !important;
+        }
+
+        .user-avatar {
+            width: 44px !important;
+            height: 44px !important;
+            min-width: 44px !important;
+            border-radius: 50% !important;
+            background: #e7f3ec !important;
+            color: #134e35 !important;
+            border: 1px solid #b7dcc6 !important;
+            font-size: 0.95rem !important;
+            font-weight: 700 !important;
+        }
+
+        .user-details {
+            min-width: 0;
+        }
+
+        .user-details h4 {
+            color: #111827 !important;
+            font-size: 0.95rem !important;
+            font-weight: 600 !important;
+            margin-bottom: 4px !important;
+        }
+
+        .member-badge {
+            background: #f3f9f5 !important;
+            color: #134e35 !important;
+            border: 1px solid #b7dcc6 !important;
+            font-weight: 600 !important;
+            margin-top: 2px !important;
+        }
+
+        .sidebar-nav {
+            padding: 14px 0 !important;
+        }
+
+        .nav-section {
+            margin-bottom: 18px !important;
+        }
+
+        .nav-section-title {
+            padding: 0 20px !important;
+            font-size: 0.68rem !important;
+            font-weight: 700 !important;
+            color: #6b7280 !important;
+            margin-bottom: 6px !important;
+        }
+
+        .nav-item {
+            display: flex !important;
+            align-items: center !important;
+            gap: 12px !important;
+            margin: 2px 12px !important;
+            padding: 11px 14px !important;
+            color: #374151 !important;
+            border-radius: 10px !important;
+            font-size: 0.9rem !important;
+            font-weight: 500 !important;
+            border-left: 3px solid transparent !important;
+        }
+
+        .nav-item::before {
+            display: none !important;
+        }
+
+        .nav-item:hover {
+            background: #f3f9f5 !important;
+            color: #134e35 !important;
+        }
+
+        .nav-item.active {
+            background: #e7f3ec !important;
+            color: #134e35 !important;
+            font-weight: 700 !important;
+            border-left: 3px solid #186a48 !important;
+        }
+
+        .nav-item svg {
+            width: 18px !important;
+            height: 18px !important;
+            stroke: currentColor !important;
+            fill: none !important;
+            stroke-width: 2 !important;
+            flex-shrink: 0;
+        }
+
+        .nav-badge {
+            margin-left: auto;
+            background: #186a48;
+            color: #ffffff;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            line-height: 1.3;
+        }
+
+        .sidebar-footer {
+            padding: 16px 20px !important;
+            border-top: 1px solid #e5e7eb !important;
+        }
+
+        .logout-btn {
+            background: #fef2f2 !important;
+            color: #b91c1c !important;
+            border: 1px solid #fecaca !important;
+            border-radius: 10px !important;
+            font-weight: 600 !important;
+        }
+
+        .logout-btn:hover {
+            background: #fee2e2 !important;
+            border-color: #fca5a5 !important;
+        }
+
+        .main-content {
+            margin-left: var(--sidebar-width) !important;
+            width: calc(100% - var(--sidebar-width)) !important;
+            background: #f7f9f8 !important;
+            color: #111827 !important;
+        }
+
+        .page-title h1,
+        .content-card h2,
+        .content-card h3,
+        .section-header h2,
+        .chart-card h3,
+        .chart-header h3,
+        .stat-value {
+            color: #111827 !important;
+        }
+
+        .page-title p,
+        .stat-label,
+        .stat-meta,
+        .section-header p,
+        .chart-card p,
+        .chart-header p,
+        .chart-subtitle {
+            color: #6b7280 !important;
+        }
+
+        .stats-row-label {
+            color: #4b5563 !important;
+            font-weight: 700 !important;
+        }
+
+        .stat-card h3 {
+            color: #4b5563 !important;
+            font-weight: 600 !important;
+        }
+
+        .analytics-grid > *,
+        .chart-card,
+        .chart-container {
+            min-width: 0 !important;
+            max-width: 100% !important;
+            overflow: hidden !important;
+        }
+
+        .chart-container canvas {
+            max-width: 100% !important;
+        }
+
+        .stat-card,
+        .content-card,
+        .chart-card,
+        .listing-card,
+        .seller-card,
+        .report-card {
+            background: #ffffff !important;
+            border: 1px solid #e5e7eb !important;
+            box-shadow: 0 2px 10px rgba(17, 24, 39, 0.04) !important;
+            color: #111827 !important;
+        }
+
+        .stat-card {
+            border-left: 4px solid #186a48 !important;
+        }
+
+        .filter-bar {
+            background: #f9fafb !important;
+            border: 1px solid #e5e7eb !important;
+            border-radius: 12px !important;
+            padding: 14px 16px !important;
+        }
+
+        .filter-bar label,
+        .filter-group label {
+            color: #374151 !important;
+            font-weight: 600 !important;
+        }
+
+        .filter-bar select,
+        .filter-bar input {
+            background: #ffffff !important;
+            color: #111827 !important;
+            border: 1px solid #d1d5db !important;
+            border-radius: 8px !important;
+        }
+
+        .filter-bar input::placeholder {
+            color: #9ca3af !important;
+        }
+
+        .btn-reset,
+        .btn-neutral,
+        .btn-view,
+        .btn-deactivate,
+        .btn-files {
+            background: #ffffff !important;
+            color: #374151 !important;
+            border: 1px solid #d1d5db !important;
+            border-radius: 8px !important;
+            font-weight: 600 !important;
+        }
+
+        .btn-reset:hover,
+        .btn-neutral:hover,
+        .btn-view:hover,
+        .btn-deactivate:hover,
+        .btn-files:hover {
+            background: #f3f4f6 !important;
+            color: #111827 !important;
+            border-color: #9ca3af !important;
+        }
+
+        .listing-filter-btn,
+        .seller-filter-btn {
+            background: #f3f4f6 !important;
+            color: #374151 !important;
+            border: 1px solid #e5e7eb !important;
+        }
+
+        .listing-filter-btn.active,
+        .seller-filter-btn.active {
+            background: #e7f3ec !important;
+            color: #134e35 !important;
+            border-color: #b7dcc6 !important;
+        }
+
+        .seller-card-name,
+        .seller-card-title,
+        .listing-card-title {
+            color: #111827 !important;
+            font-weight: 700 !important;
+        }
+
+        .seller-card-id,
+        .seller-card-details,
+        .listing-card-seller,
+        .listing-card-description,
+        .listing-card-body div {
+            color: #4b5563 !important;
+        }
+
+        .seller-card-details strong {
+            color: #111827 !important;
+        }
+
+        .seller-documents {
+            border-top: 1px solid #e5e7eb !important;
+        }
+
+        .seller-documents-title {
+            color: #6b7280 !important;
+            font-weight: 700 !important;
+        }
+
+        .listing-card-actions {
+            border-top: 1px solid #e5e7eb !important;
+        }
+
+        .badge-reason,
+        .badge {
+            color: #1f2937 !important;
+            background: #f3f4f6 !important;
+            border: 1px solid #e5e7eb !important;
+        }
+
+        .badge.pending,
+        .badge.warning {
+            background: #fef3c7 !important;
+            color: #92400e !important;
+            border-color: #fde68a !important;
+        }
+
+        .badge.verified,
+        .badge.approved,
+        .badge.active,
+        .badge.success {
+            background: #dcfce7 !important;
+            color: #166534 !important;
+            border-color: #bbf7d0 !important;
+        }
+
+        .badge.rejected,
+        .badge.suspended,
+        .badge.danger {
+            background: #fee2e2 !important;
+            color: #991b1b !important;
+            border-color: #fecaca !important;
+        }
+
+        .modal-content {
+            background: #ffffff !important;
+            color: #111827 !important;
+            border: 1px solid #e5e7eb !important;
+        }
+
+        .modal-header h2,
+        .modal-body p {
+            color: #111827 !important;
+        }
+
+        .modal-body label {
+            color: #6b7280 !important;
+        }
+
+        .modal-close {
+            background: #f3f4f6 !important;
+            color: #374151 !important;
+        }
+
+        table th {
+            background: #f9fafb !important;
+            color: #374151 !important;
+            border-bottom: 1px solid #e5e7eb !important;
+        }
+
+        table td {
+            color: #1f2937 !important;
+            border-bottom: 1px solid #f3f4f6 !important;
+        }
+
+        .user-row:hover {
+            background: #f9fafb !important;
+        }
+
+        .table-empty-state {
+            color: #6b7280 !important;
+        }
+
+        @media (max-width: 980px) {
+            .sidebar {
+                width: 100% !important;
+                height: auto !important;
+                position: relative !important;
+            }
+            .main-content {
+                margin-left: 0 !important;
+                width: 100% !important;
+            }
+        }
+        /* === ADMIN DASHBOARD REDESIGN (KPIs, CHARTS & VERIFICATION QUEUES) === */
+        .ad-breadcrumb {
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: #6b7280;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .ad-header-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        .ad-header-title {
+            margin: 0;
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: #14532d;
+            line-height: 1.2;
+        }
+
+        .ad-header-sub {
+            margin: 4px 0 0;
+            font-size: 0.9rem;
+            color: #6b7280;
+        }
+
+        .ad-header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ad-btn-outline {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 10px;
+            border: 1px solid #d1d5db;
+            background: #ffffff;
+            color: #374151;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .ad-btn-outline:hover {
+            background: #f9fafb;
+            border-color: #9ca3af;
+        }
+
+        .ad-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        @media (max-width: 1180px) {
+            .ad-kpi-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 640px) {
+            .ad-kpi-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        .ad-kpi-card {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
+            padding: 18px 20px;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .ad-kpi-title {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #4b5563;
+        }
+
+        .ad-kpi-value-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .ad-kpi-value {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: #111827;
+            line-height: 1;
+        }
+
+        .ad-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 9px;
+            border-radius: 9999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+
+        .ad-pill-amber {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .ad-pill-emerald {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .ad-pill-red {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .ad-kpi-meta {
+            font-size: 0.78rem;
+            color: #6b7280;
+        }
+
+        .ad-kpi-link {
+            margin-top: auto;
+            padding-top: 4px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #186a48;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding-left: 0;
+        }
+
+        .ad-kpi-link:hover {
+            color: #134e35;
+            text-decoration: underline;
+        }
+
+        .ad-analytics-row {
+            display: grid;
+            grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+            gap: 20px;
+            margin-bottom: 22px;
+        }
+
+        .ad-queues-row {
+            display: grid;
+            grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+            gap: 20px;
+        }
+
+        @media (max-width: 1100px) {
+            .ad-analytics-row,
+            .ad-queues-row {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        .ad-panel {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
+            padding: 20px 22px;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+            min-width: 0;
+            overflow: hidden;
+        }
+
+        .ad-panel-title {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .ad-panel-sub {
+            margin: 3px 0 16px;
+            font-size: 0.8rem;
+            color: #6b7280;
+        }
+
+        .ad-donut-wrap {
+            display: grid;
+            grid-template-columns: minmax(150px, 190px) minmax(0, 1fr);
+            align-items: center;
+            gap: 18px;
+        }
+
+        @media (max-width: 540px) {
+            .ad-donut-wrap {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        .ad-donut-canvas-box {
+            position: relative;
+            width: 175px;
+            height: 175px;
+            margin: 0 auto;
+        }
+
+        .ad-donut-center {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+        }
+
+        .ad-donut-center strong {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #111827;
+            line-height: 1.1;
+        }
+
+        .ad-donut-center span {
+            font-size: 0.74rem;
+            color: #6b7280;
+            font-weight: 600;
+        }
+
+        .ad-legend-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .ad-legend-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.84rem;
+        }
+
+        .ad-legend-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #374151;
+            font-weight: 500;
+        }
+
+        .ad-legend-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 9999px;
+            flex-shrink: 0;
+        }
+
+        .ad-legend-val {
+            color: #111827;
+            font-weight: 700;
+        }
+
+        .ad-legend-pct {
+            color: #6b7280;
+            font-weight: 500;
+            font-size: 0.78rem;
+        }
+
+        .ad-queue-list {
+            display: flex;
+            flex-direction: column;
+            divide-y: 1px solid #f3f4f6;
+        }
+
+        .ad-queue-item {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 13px 0;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .ad-queue-item:last-child {
+            border-bottom: none;
+            padding-bottom: 4px;
+        }
+
+        .ad-queue-main {
+            min-width: 160px;
+            flex: 1;
+        }
+
+        .ad-queue-title {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .ad-queue-sub {
+            font-size: 0.76rem;
+            color: #6b7280;
+            margin-top: 2px;
+        }
+
+        .ad-doc-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: #f3f4f6;
+            color: #374151;
+            font-size: 0.72rem;
+            font-weight: 600;
+            border: 1px solid #e5e7eb;
+        }
+
+        .ad-btn-verify {
+            padding: 7px 14px;
+            border-radius: 8px;
+            border: none;
+            background: #186a48;
+            color: #ffffff;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+
+        .ad-btn-verify:hover {
+            background: #134e35;
+        }
     </style>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
     <!-- Dashboard Data Configuration -->
@@ -938,12 +1721,54 @@
 </head>
 <body>
     <div class="dashboard-container">
+        <?php
+            $adminAccountProfile = (new \App\Controllers\AccountProfileController())->buildProfilePayload((int) (session()->get('user_id') ?? 0));
+            $adminName = trim((string) ($adminAccountProfile['full_name'] ?? $fullname ?? 'Admin'));
+            $adminName = $adminName !== '' ? $adminName : 'Admin';
+            $adminInitials = (string) ($adminAccountProfile['initials'] ?? '');
+            if ($adminInitials === '') {
+                $adminParts = array_values(array_filter(preg_split('/\s+/', $adminName) ?: []));
+                foreach (array_slice($adminParts, 0, 2) as $part) {
+                    $adminInitials .= strtoupper(substr($part, 0, 1));
+                }
+                $adminInitials = $adminInitials !== '' ? $adminInitials : 'AD';
+            }
+            $adminAvatarUrl = trim((string) ($adminAccountProfile['avatar_url'] ?? ''));
+            $pendingSellersCount = (int) ($verificationStats['pending'] ?? 0);
+            $pendingListingsCount = (int) ($listingStats['pending'] ?? 0);
+            $pendingReportsCount = (int) ($reportStats['pending'] ?? 0);
+        ?>
         <aside class="sidebar">
             <div class="sidebar-header">
-                <a class="brand" href="/admin/dashboard">
-                    <div class="brand-badge"><img src="<?= base_url('Logo.jpg') ?>" alt="Landly" class="brand-logo"></div>
-                    <div class="brand-subtitle">Admin Panel</div>
+                <a class="brand" href="<?= base_url('admin/dashboard') ?>">
+                    <div class="brand-logo-wrap">
+                        <svg class="brand-logo-svg" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 4H13V25H30V32H6V4Z" fill="#134E35"/><path d="M15 4H21V18H30V23H15V4Z" fill="#228B5B"/></svg>
+                        <span>Landly</span>
+                    </div>
+                    <div class="brand-subtitle">Admin Portal</div>
                 </a>
+            </div>
+
+            <div class="user-profile">
+                <div class="user-info">
+                    <div class="user-avatar" id="adminSidebarAvatar" style="overflow: hidden;">
+                        <?php if ($adminAvatarUrl !== ''): ?>
+                            <img src="<?= esc($adminAvatarUrl) ?>" alt="<?= esc($adminName) ?>" style="width:100%;height:100%;object-fit:cover;">
+                        <?php else: ?>
+                            <?= esc($adminInitials) ?>
+                        <?php endif; ?>
+                    </div>
+                    <div class="user-details">
+                        <h4 id="adminSidebarFullName"><?= esc($adminName) ?></h4>
+                        <div class="member-badge">
+                            <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" fill="none" stroke-width="2">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                                <path d="m9 12 2 2 4-4"></path>
+                            </svg>
+                            Platform Admin
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <nav class="sidebar-nav">
@@ -960,18 +1785,36 @@
                     <a class="nav-item" href="#" data-section="users">
                         <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
                         <span>Users</span>
+                        <span class="nav-badge"><?= (int) ($totalUsers ?? 0) ?></span>
                     </a>
                     <a class="nav-item" href="#" data-section="sellers">
-                        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"></path></svg>
+                        <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><polyline points="17 11 19 13 23 9"></polyline></svg>
                         <span>Seller Approval</span>
+                        <?php if ($pendingSellersCount > 0): ?>
+                            <span class="nav-badge"><?= $pendingSellersCount ?></span>
+                        <?php endif; ?>
                     </a>
                     <a class="nav-item" href="#" data-section="listings">
-                        <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zm-5.04-6.71l-2.75 3.54 2.46 3.15 3.97-4.94-1.27-1.02-2.41 3.02-1.51-1.93-.74.59z"></path></svg>
+                        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
                         <span>Land Listings</span>
+                        <?php if ($pendingListingsCount > 0): ?>
+                            <span class="nav-badge"><?= $pendingListingsCount ?></span>
+                        <?php endif; ?>
                     </a>
                     <a class="nav-item" href="#" data-section="reports">
-                        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"></path></svg>
-                        <span>Reports & Disputes</span>
+                        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                        <span>Reports &amp; Disputes</span>
+                        <?php if ($pendingReportsCount > 0): ?>
+                            <span class="nav-badge"><?= $pendingReportsCount ?></span>
+                        <?php endif; ?>
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Account</div>
+                    <a class="nav-item" href="#" data-section="profile">
+                        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                        <span>Profile Settings</span>
                     </a>
                 </div>
             </nav>
@@ -985,110 +1828,222 @@
         </aside>
 
         <main class="main-content">
-            <div class="top-bar" id="dashboard">
-                <div class="page-title">
-                    <h1>Admin Dashboard</h1>
-                    <p>Welcome back, <?= esc($fullname ?? 'Administrator') ?>. Overview of key platform metrics.</p>
-                </div>
-            </div>
-
             <?php if (session()->getFlashdata('success')): ?>
-                <div class="content-card" style="border-color:#2ecc71;background:rgba(46,204,113,.08);color:#2ecc71;"><?= esc(session()->getFlashdata('success')) ?></div>
+                <div class="content-card" style="border-color:#a7f3d0;background:#ecfdf5;color:#065f46;padding:12px 16px;margin-bottom:16px;"><?= esc(session()->getFlashdata('success')) ?></div>
             <?php endif; ?>
             <?php if (session()->getFlashdata('warning')): ?>
-                <div class="content-card" style="border-color:#f1c40f;background:rgba(241,196,15,.08);color:#f1c40f;"><?= esc(session()->getFlashdata('warning')) ?></div>
+                <div class="content-card" style="border-color:#fde68a;background:#fffbeb;color:#92400e;padding:12px 16px;margin-bottom:16px;"><?= esc(session()->getFlashdata('warning')) ?></div>
             <?php endif; ?>
 
+            <?php
+                $totalUsersInt = (int) ($totalUsers ?? 0);
+                $verVerified = (int) ($verificationStats['verified'] ?? 0);
+                $verPending = (int) ($verificationStats['pending'] ?? 0);
+                $verUnverified = (int) ($verificationStats['unverified'] ?? 0);
+                $verTotal = max(1, $verVerified + $verPending + $verUnverified);
+                $verVerifiedPct = round(($verVerified / $verTotal) * 100);
+                $verPendingPct = round(($verPending / $verTotal) * 100);
+                $verUnverifiedPct = max(0, 100 - $verVerifiedPct - $verPendingPct);
+
+                $pendingListingsQueue = array_values(array_filter($listings ?? [], static function ($item) {
+                    return strtolower((string) ($item['is_verified_listing'] ?? '')) === 'pending';
+                }));
+                $pendingSellersQueue = array_values(array_filter($sellers ?? [], static function ($seller) {
+                    $docs = is_array($seller['documents'] ?? null) ? $seller['documents'] : [];
+                    if ($docs === []) {
+                        return false;
+                    }
+                    foreach ($docs as $doc) {
+                        if (empty($doc['reviewed_at']) && (int) ($doc['is_verified'] ?? 0) === 0) {
+                            return true;
+                        }
+                    }
+                    return false;
+                }));
+                $pendingReportsQueue = array_values(array_filter($reports ?? [], static function ($rep) {
+                    return strtolower((string) ($rep['status'] ?? '')) === 'pending';
+                }));
+            ?>
+
             <section id="dashboard-section" class="section-content active">
-                <!-- Row 1: User & Content Metrics -->
-                <label class="stats-row-label">User & Content Metrics</label>
-                <div class="stats-grid stats-row-1">
-                    <div class="stat-card">
-                        <h3>Total Users</h3>
-                        <div class="stat-value"><?= isset($totalUsers) ? esc($totalUsers) : 0; ?></div>
+                <div class="ad-breadcrumb">
+                    <span>Admin Panel</span>
+                    <span>/</span>
+                    <span style="color:#186a48;font-weight:600;">Dashboard</span>
+                </div>
+
+                <div class="ad-header-row" id="dashboard">
+                    <div>
+                        <h1 class="ad-header-title">Admin Dashboard</h1>
+                        <p class="ad-header-sub">Platform governance, title verification queue, and marketplace analytics.</p>
                     </div>
-                    <div class="stat-card">
-                        <h3>Total Buyers</h3>
-                        <div class="stat-value"><?= isset($totalBuyers) ? esc($totalBuyers) : 0; ?></div>
+                    <div class="ad-header-actions">
+                        <span class="ad-btn-outline" style="cursor:default;">
+                            &#128197; Last 30 Days (<?= date('M j', strtotime('-30 days')) ?> &ndash; <?= date('M j, Y') ?>)
+                        </span>
+                        <button type="button" class="ad-btn-outline" onclick="switchToAdminSection('listings'); filterListingsByStatus('pending');">
+                            &#9698; Filters
+                        </button>
+                        <button type="button" class="ad-btn-outline" id="adminExportReportBtn">
+                            + Export Report
+                        </button>
                     </div>
-                    <div class="stat-card">
-                        <h3>Total Sellers</h3>
-                        <div class="stat-value"><?= isset($totalSellers) ? esc($totalSellers) : 0; ?></div>
+                </div>
+                <!-- Top 4-Column KPI Summary Row -->
+                <div class="ad-kpi-grid">
+                    <div class="ad-kpi-card">
+                        <div class="ad-kpi-title">Pending Listing Verifications</div>
+                        <div class="ad-kpi-value-row">
+                            <span class="ad-kpi-value"><?= (int) ($listingStats['pending'] ?? 0) ?></span>
+                            <span class="ad-pill ad-pill-amber">Requires Title Review</span>
+                        </div>
+                        <div class="ad-kpi-meta"><?= (int) ($totalListings ?? 0) ?> total listings in Nasugbu</div>
+                        <button type="button" class="ad-kpi-link" onclick="switchToAdminSection('listings'); filterListingsByStatus('pending');">
+                            Review Queue &rarr;
+                        </button>
                     </div>
-                    <div class="stat-card">
-                        <h3>Total Listings</h3>
-                        <div class="stat-value"><?= isset($totalListings) ? esc($totalListings) : 0; ?></div>
+
+                    <div class="ad-kpi-card">
+                        <div class="ad-kpi-title">Verified Active Listings</div>
+                        <div class="ad-kpi-value-row">
+                            <span class="ad-kpi-value"><?= (int) ($listingStats['verified'] ?? 0) ?></span>
+                            <span class="ad-pill ad-pill-emerald">&#10003; <?= (int) ($listingStats['verified'] ?? 0) ?> Verified</span>
+                        </div>
+                        <div class="ad-kpi-meta">
+                            <?= (int) ($totalListings ?? 0) ?> Total (<?= (int) ($listingStats['rejected'] ?? 0) ?> Rejected, <?= (int) ($listingStats['pending'] ?? 0) ?> Pending)
+                        </div>
+                    </div>
+
+                    <div class="ad-kpi-card">
+                        <div class="ad-kpi-title">Pending Seller KYC</div>
+                        <div class="ad-kpi-value-row">
+                            <span class="ad-kpi-value"><?= $verPending ?></span>
+                            <span class="ad-pill ad-pill-amber">Pending ID &amp; Selfie Review</span>
+                        </div>
+                        <div class="ad-kpi-meta"><?= $verVerified ?> Verified Sellers &bull; <?= $verUnverified ?> Unverified</div>
+                        <button type="button" class="ad-kpi-link" onclick="switchToAdminSection('sellers'); filterSellersByStatus('pending');">
+                            Verify Sellers &rarr;
+                        </button>
+                    </div>
+
+                    <div class="ad-kpi-card">
+                        <div class="ad-kpi-title">Active Reports &amp; Disputes</div>
+                        <div class="ad-kpi-value-row">
+                            <span class="ad-kpi-value"><?= (int) ($reportStats['pending'] ?? 0) ?></span>
+                            <span class="ad-pill ad-pill-red"><?= (int) ($reportStats['pending'] ?? 0) ?> Open Cases</span>
+                        </div>
+                        <div class="ad-kpi-meta"><?= (int) ($reportStats['resolved'] ?? 0) ?> Resolved &bull; <?= (int) ($reportStats['suspended'] ?? 0) ?> Suspended</div>
                     </div>
                 </div>
 
-                <!-- Row 2: Listing & Report Status -->
-                <label class="stats-row-label">Listing & Report Status</label>
-                <div class="stats-grid stats-row-2">
-                    <div class="stat-card">
-                        <h3>Pending Verifications</h3>
-                        <div class="stat-value"><?= isset($listingStats['pending']) ? esc($listingStats['pending']) : 0; ?></div>
-                    </div>
-                    <div class="stat-card">
-                        <h3>Verified Listings</h3>
-                        <div class="stat-value"><?= isset($listingStats['verified']) ? esc($listingStats['verified']) : 0; ?></div>
-                    </div>
-                    <div class="stat-card">
-                        <h3>Rejected Listings</h3>
-                        <div class="stat-value"><?= isset($listingStats['rejected']) ? esc($listingStats['rejected']) : 0; ?></div>
-                    </div>
-                    <div class="stat-card">
-                        <h3>Total Reports</h3>
-                        <div class="stat-value"><?= isset($totalReports) ? esc($totalReports) : 0; ?></div>
-                    </div>
-                </div>
-
-                <!-- Analytics Section -->
-                <div class="analytics-section">
-                    <h3 style="color: rgba(254,250,224,.9); margin-bottom: 20px; font-size: 1.3rem; font-weight: 700;">📊 Platform Analytics</h3>
-                    
-                    <div class="analytics-grid">
-                        <!-- Users Category Pie Chart -->
-                        <div class="chart-card">
-                            <h3>👥 User Distribution</h3>
-                            <div class="chart-container" style="position: relative; height: 280px;">
-                                <canvas id="userCategoryChart"></canvas>
-                            </div>
-                            
-                        </div>
-
-                        <!-- Listing Status Bar Chart -->
-                        <div class="chart-card">
-                            <h3>📋 Listing Status Overview</h3>
-                            <div class="chart-container" style="position: relative; height: 280px;">
-                                <canvas id="listingStatusChart"></canvas>
-                            </div>
-    
-                        </div>
-
-                        <!-- Report Status Chart -->
-                        <div class="chart-card">
-                            <h3>⚠️ Report Analytics</h3>
-                            <div class="chart-container" style="position: relative; height: 280px;">
-                                <canvas id="reportStatusChart"></canvas>
-                            </div>
-                            
-                        </div>
-
-                        <!-- Verification Status Chart -->
-                        <div class="chart-card">
-                            <h3>✅ User Verification Status</h3>
-                            <div class="chart-container" style="position: relative; height: 280px;">
+                <!-- 2-Column Analytics Row -->
+                <div class="ad-analytics-row">
+                    <div class="ad-panel">
+                        <h3 class="ad-panel-title">User Verification &amp; Distribution</h3>
+                        <p class="ad-panel-sub">Overview of user status and KYC completion</p>
+                        <div class="ad-donut-wrap">
+                            <div class="ad-donut-canvas-box">
                                 <canvas id="verificationChart"></canvas>
+                                <div class="ad-donut-center">
+                                    <strong><?= $totalUsersInt ?></strong>
+                                    <span>Users</span>
+                                </div>
                             </div>
-                           
+                            <div class="ad-legend-list">
+                                <div class="ad-legend-item">
+                                    <span class="ad-legend-label"><span class="ad-legend-dot" style="background:#16a34a;"></span>Verified Users</span>
+                                    <span><span class="ad-legend-val"><?= $verVerified ?></span> <span class="ad-legend-pct">(<?= $verVerifiedPct ?>%)</span></span>
+                                </div>
+                                <div class="ad-legend-item">
+                                    <span class="ad-legend-label"><span class="ad-legend-dot" style="background:#eab308;"></span>Pending KYC</span>
+                                    <span><span class="ad-legend-val"><?= $verPending ?></span> <span class="ad-legend-pct">(<?= $verPendingPct ?>%)</span></span>
+                                </div>
+                                <div class="ad-legend-item">
+                                    <span class="ad-legend-label"><span class="ad-legend-dot" style="background:#9ca3af;"></span>Unverified / New</span>
+                                    <span><span class="ad-legend-val"><?= $verUnverified ?></span> <span class="ad-legend-pct">(<?= $verUnverifiedPct ?>%)</span></span>
+                                </div>
+                            </div>
                         </div>
+                    </div>
 
-                        <!-- Activity Trend Chart -->
-                        <div class="chart-card" style="grid-column: 1 / -1;">
-                            <h3>📈 Monthly Activity Trend</h3>
-                            <div class="chart-container" style="position: relative; height: 300px;">
-                                <canvas id="activityTrendChart"></canvas>
-                            </div>
+                    <div class="ad-panel">
+                        <h3 class="ad-panel-title">Monthly Activity &amp; Listing Trends</h3>
+                        <p class="ad-panel-sub">Monthly volume of new users, new listings, and reports filed</p>
+                        <div class="chart-container" style="position: relative; height: 220px;">
+                            <canvas id="activityTrendChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom 2-Column Immediate Verification Queues Row -->
+                <div class="ad-queues-row">
+                    <div class="ad-panel">
+                        <h3 class="ad-panel-title" style="margin-bottom: 6px;">Pending Title &amp; Document Verifications</h3>
+                        <div class="ad-queue-list">
+                            <?php if ($pendingListingsQueue === []): ?>
+                                <div style="padding: 20px 0; color: #6b7280; font-size: 0.85rem;">All listings have been verified.</div>
+                            <?php else: ?>
+                                <?php foreach (array_slice($pendingListingsQueue, 0, 4) as $pListing):
+                                    $pTitle = (string) ($pListing['title'] ?? 'Untitled Listing');
+                                    $pLoc = trim((string) ($pListing['listing_location'] ?? 'Nasugbu, Batangas'));
+                                    $pSeller = (string) ($pListing['seller_name'] ?? 'Seller');
+                                    $pDoc = trim((string) ($pListing['document_status'] ?? 'TCT / Tax Dec'));
+                                    $pId = (int) ($pListing['listing_id'] ?? 0);
+                                ?>
+                                    <div class="ad-queue-item">
+                                        <div class="ad-queue-main">
+                                            <div class="ad-queue-title"><?= esc($pTitle) ?></div>
+                                            <div class="ad-queue-sub"><?= esc($pLoc) ?> &bull; Seller: <?= esc($pSeller) ?></div>
+                                        </div>
+                                        <span class="ad-doc-tag"><?= esc($pDoc) ?></span>
+                                        <span class="ad-pill ad-pill-amber">Pending</span>
+                                        <button type="button" class="ad-btn-verify" onclick="approveListing(<?= $pId ?>, <?= htmlspecialchars(json_encode($pTitle), ENT_QUOTES, 'UTF-8') ?>)">
+                                            Review &amp; Verify
+                                        </button>
+                                    </div>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
+                        </div>
+                        <button type="button" class="ad-kpi-link" style="margin-top: 10px;" onclick="switchToAdminSection('listings'); filterListingsByStatus('pending');">
+                            View all <?= count($pendingListingsQueue) ?> pending verifications &rarr;
+                        </button>
+                    </div>
+
+                    <div class="ad-panel">
+                        <h3 class="ad-panel-title" style="margin-bottom: 6px;">Pending Seller KYC &amp; Recent Reports</h3>
+                        <div class="ad-queue-list">
+                            <?php if ($pendingSellersQueue === [] && $pendingReportsQueue === []): ?>
+                                <div style="padding: 20px 0; color: #6b7280; font-size: 0.85rem;">No pending KYC applications or open reports.</div>
+                            <?php else: ?>
+                                <?php foreach (array_slice($pendingSellersQueue, 0, 2) as $pSellerItem):
+                                    $sName = trim((string) ($pSellerItem['fullname'] ?? 'Seller Applicant'));
+                                    $docCount = count($pSellerItem['documents'] ?? []);
+                                ?>
+                                    <div class="ad-queue-item">
+                                        <div class="ad-queue-main">
+                                            <div class="ad-queue-title"><?= esc($sName) ?></div>
+                                            <div class="ad-queue-sub">Seller Application &bull; <?= $docCount ?> KYC doc<?= $docCount === 1 ? '' : 's' ?> uploaded</div>
+                                        </div>
+                                        <button type="button" class="ad-btn-outline" style="padding: 6px 12px; font-size: 0.78rem;" onclick="switchToAdminSection('sellers'); filterSellersByStatus('pending');">
+                                            Review KYC
+                                        </button>
+                                    </div>
+                                <?php endforeach; ?>
+                                <?php foreach (array_slice($pendingReportsQueue, 0, 2) as $pReport):
+                                    $rSubject = trim((string) ($pReport['subject'] ?? 'Reported Listing / User'));
+                                    $rId = (int) ($pReport['report_id'] ?? 0);
+                                ?>
+                                    <div class="ad-queue-item">
+                                        <div class="ad-queue-main">
+                                            <div class="ad-queue-title">Report: <?= esc($rSubject) ?></div>
+                                            <div class="ad-queue-sub">Reason: <?= esc((string) ($pReport['reason'] ?? 'Flagged')) ?></div>
+                                        </div>
+                                        <a href="<?= base_url('admin/reports/' . $rId) ?>" class="ad-btn-outline" style="padding: 6px 12px; font-size: 0.78rem; text-decoration: none;">
+                                            Inspect
+                                        </a>
+                                    </div>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
                         </div>
                     </div>
                 </div>
@@ -1348,6 +2303,15 @@
                 </div>
             </div>
 
+            <?= view('Components/AccountProfileSection', [
+                'accountProfile' => $adminAccountProfile,
+                'sectionId' => 'profile-section',
+                'sectionClass' => 'section-content',
+                'portalLabel' => 'Admin Portal',
+                'roleBadgeLabel' => 'Platform Admin',
+                'sidebarAvatarId' => 'adminSidebarAvatar',
+                'sidebarNameId' => 'adminSidebarFullName',
+            ]) ?>
         </main>
     </div>
 
@@ -1408,7 +2372,7 @@
             return { isConfirmed: true };
         }
 
-        const logoutRedirectUrl = <?= json_encode(base_url('auth'), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
+        const logoutRedirectUrl = <?= json_encode(base_url('logout'), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
 
         async function confirmAdminLogout() {
             if (!window.LandlyModal) {
@@ -1468,6 +2432,8 @@
             }
         }
 
+        window.switchToAdminSection = setSection;
+
         document.querySelectorAll('.section-links a, .sidebar-nav a').forEach(link => {
             link.addEventListener('click', function(e) {
                 e.preventDefault();
@@ -1480,8 +2446,16 @@
             confirmAdminLogout();
         });
 
+        const initialFromPath = window.location.pathname.toLowerCase().endsWith('/admin/users')
+            ? 'users'
+            : (window.location.pathname.toLowerCase().endsWith('/admin/seller-approval')
+                ? 'sellers'
+                : (window.location.pathname.toLowerCase().endsWith('/admin/listings')
+                    ? 'listings'
+                    : (window.location.pathname.toLowerCase().endsWith('/admin/reports') ? 'reports' : '')));
         const initialFromHash = normalizeAdminSectionName(window.location.hash || '');
-        let initial = ['dashboard', 'users', 'sellers', 'listings', 'reports'].includes(initialFromHash) ? initialFromHash : '';
+        let initial = initialFromPath
+            || (['dashboard', 'users', 'sellers', 'listings', 'reports', 'profile'].includes(initialFromHash) ? initialFromHash : '');
 
         if (!initial) {
             try {
@@ -1490,7 +2464,7 @@
                     || localStorage.getItem(adminSectionStorageKey)
                     || ''
                 );
-                if (['dashboard', 'users', 'sellers', 'listings', 'reports'].includes(savedSection)) {
+                if (['dashboard', 'users', 'sellers', 'listings', 'reports', 'profile'].includes(savedSection)) {
                     initial = savedSection;
                 }
             } catch (error) {
@@ -2356,31 +3330,17 @@
             plugins: {
                 legend: {
                     labels: {
-                        color: 'rgba(254,250,224,.8)',
-                        font: { family: 'Inter, system-ui, sans-serif', size: 12 }
+                        color: '#374151',
+                        font: { family: 'Inter, system-ui, sans-serif', size: 12, weight: '600' }
                     }
                 },
                 tooltip: {
-                    backgroundColor: 'rgba(0,0,0,.7)',
-                    titleColor: 'rgba(254,250,224,.9)',
-                    bodyColor: 'rgba(254,250,224,.8)',
-                    borderColor: 'rgba(149,213,178,.3)',
+                    backgroundColor: '#111827',
+                    titleColor: '#ffffff',
+                    bodyColor: '#f3f4f6',
+                    borderColor: '#374151',
                     borderWidth: 1
                 }
-            },
-            scales: {
-                x: {
-                    ticks: { color: 'rgba(254,250,224,.6)' },
-                    grid: { color: 'rgba(255,255,255,0.05)' }
-                },
-                y: {
-                    ticks: { color: 'rgba(254,250,224,.6)' },
-                    grid: { color: 'rgba(255,255,255,0.05)' }
-                }
-            },
-            scale: {
-                ticks: { color: 'rgba(254,250,224,.6)' },
-                grid: { color: 'rgba(255,255,255,0.05)' }
             }
         };
 
@@ -2490,12 +3450,12 @@
                     indexAxis: 'y',
                     scales: {
                         x: {
-                            ticks: { color: 'rgba(254,250,224,.6)' },
-                            grid: { color: 'rgba(149,213,178,.1)' }
+                            ticks: { color: '#4b5563' },
+                            grid: { color: 'rgba(17, 24, 39, 0.08)' }
                         },
                         y: {
-                            ticks: { color: 'rgba(254,250,224,.6)' },
-                            grid: { color: 'rgba(149,213,178,.1)' }
+                            ticks: { color: '#374151', font: { weight: '600' } },
+                            grid: { color: 'rgba(17, 24, 39, 0.08)' }
                         }
                     },
                     plugins: {
@@ -2541,36 +3501,27 @@
             });
         }
 
-        // 4. VERIFICATION STATUS CHART
+        // 4. VERIFICATION STATUS DOUGHNUT CHART (no cartesian axes)
         const verificationCtx = document.getElementById('verificationChart');
         if (verificationCtx) {
             new Chart(verificationCtx, {
                 type: 'doughnut',
                 data: {
-                    labels: ['Verified', 'Pending', 'Unverified'],
+                    labels: ['Verified Users', 'Pending KYC', 'Unverified / New'],
                     datasets: [{
                         data: [verificationVerified, verificationPending, verificationUnverified],
-                        backgroundColor: [
-                            'rgba(46,204,113,.8)',
-                            'rgba(241,196,15,.8)',
-                            'rgba(149,165,166,.8)'
-                        ],
-                        borderColor: [
-                            'rgba(46,204,113,.3)',
-                            'rgba(241,196,15,.3)',
-                            'rgba(149,165,166,.3)'
-                        ],
-                        borderWidth: 2
+                        backgroundColor: ['#16a34a', '#eab308', '#9ca3af'],
+                        borderColor: '#ffffff',
+                        borderWidth: 3,
+                        hoverOffset: 4
                     }]
                 },
                 options: {
                     ...chartOptions,
+                    cutout: '70%',
                     plugins: {
                         ...chartOptions.plugins,
-                        legend: {
-                            ...chartOptions.plugins.legend,
-                            position: 'bottom'
-                        }
+                        legend: { display: false }
                     }
                 }
             });
@@ -2585,42 +3536,42 @@
                     labels: activityTrendLabels,
                     datasets: [
                         {
-                            label: 'New Users',
-                            data: activityTrendNewUsers,
-                            borderColor: 'rgba(149,213,178,.8)',
-                            backgroundColor: 'rgba(149,213,178,.1)',
-                            borderWidth: 2,
+                            label: 'New Listings',
+                            data: activityTrendNewListings,
+                            borderColor: '#16a34a',
+                            backgroundColor: 'rgba(22, 163, 74, 0.10)',
+                            borderWidth: 2.5,
                             fill: true,
-                            tension: 0.3,
-                            pointRadius: 4,
-                            pointBackgroundColor: 'rgba(149,213,178,.8)',
-                            pointBorderColor: '#0f1b1b',
+                            tension: 0.38,
+                            pointRadius: 3.5,
+                            pointBackgroundColor: '#16a34a',
+                            pointBorderColor: '#ffffff',
                             pointBorderWidth: 2
                         },
                         {
-                            label: 'New Listings',
-                            data: activityTrendNewListings,
-                            borderColor: 'rgba(210,180,140,.8)',
-                            backgroundColor: 'rgba(210,180,140,.1)',
-                            borderWidth: 2,
-                            fill: true,
-                            tension: 0.3,
-                            pointRadius: 4,
-                            pointBackgroundColor: 'rgba(210,180,140,.8)',
-                            pointBorderColor: '#0f1b1b',
+                            label: 'New Users',
+                            data: activityTrendNewUsers,
+                            borderColor: '#0d9488',
+                            backgroundColor: 'rgba(13, 148, 136, 0.08)',
+                            borderWidth: 2.5,
+                            fill: false,
+                            tension: 0.38,
+                            pointRadius: 3.5,
+                            pointBackgroundColor: '#0d9488',
+                            pointBorderColor: '#ffffff',
                             pointBorderWidth: 2
                         },
                         {
                             label: 'Reports Filed',
                             data: activityTrendReportsFiled,
-                            borderColor: 'rgba(231,76,60,.8)',
-                            backgroundColor: 'rgba(231,76,60,.1)',
-                            borderWidth: 2,
-                            fill: true,
-                            tension: 0.3,
-                            pointRadius: 4,
-                            pointBackgroundColor: 'rgba(231,76,60,.8)',
-                            pointBorderColor: '#0f1b1b',
+                            borderColor: '#eab308',
+                            backgroundColor: 'rgba(234, 179, 8, 0.08)',
+                            borderWidth: 2.5,
+                            fill: false,
+                            tension: 0.38,
+                            pointRadius: 3.5,
+                            pointBackgroundColor: '#eab308',
+                            pointBorderColor: '#ffffff',
                             pointBorderWidth: 2
                         }
                     ]
@@ -2630,24 +3581,56 @@
                     scales: {
                         y: {
                             beginAtZero: true,
-                            ticks: { color: 'rgba(254,250,224,.6)' },
-                            grid: { color: 'rgba(149,213,178,.1)' }
+                            ticks: { color: '#6b7280', precision: 0 },
+                            grid: { color: 'rgba(17, 24, 39, 0.07)' }
                         },
                         x: {
-                            ticks: { color: 'rgba(254,250,224,.6)' },
-                            grid: { color: 'rgba(149,213,178,.1)' }
+                            ticks: { color: '#6b7280' },
+                            grid: { display: false }
                         }
                     },
                     plugins: {
                         ...chartOptions.plugins,
                         legend: {
                             ...chartOptions.plugins.legend,
-                            position: 'bottom'
+                            position: 'top',
+                            align: 'end',
+                            labels: {
+                                color: '#374151',
+                                boxWidth: 10,
+                                boxHeight: 10,
+                                usePointStyle: true,
+                                pointStyle: 'circle',
+                                font: { family: 'Inter, system-ui, sans-serif', size: 11, weight: '600' }
+                            }
                         }
                     }
                 }
             });
         }
+
+        document.getElementById('adminExportReportBtn')?.addEventListener('click', () => {
+            const rows = [
+                ['Metric', 'Value'],
+                ['Total Users', String(totalBuyers + totalSellers + totalAdmins)],
+                ['Pending Listing Verifications', String(listingPending)],
+                ['Verified Active Listings', String(listingVerified)],
+                ['Rejected Listings', String(listingRejected)],
+                ['Pending Seller KYC', String(verificationPending)],
+                ['Verified Sellers', String(verificationVerified)],
+                ['Open Reports & Disputes', String(reportPending)]
+            ];
+            const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `landly-admin-report-${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+        });
 
         // === Form Confirmation Handler with SweetAlert ===
         document.addEventListener('DOMContentLoaded', function() {
@@ -2806,60 +3789,16 @@
 
         // Seller Status Filtering Function
         function filterSellersByStatus(status) {
-            // Update active filter button
-            document.querySelectorAll('.seller-filter-btn').forEach(btn => {
-                btn.classList.remove('active');
-                btn.style.background = 'transparent';
-                btn.style.color = 'rgba(254,250,224,.6)';
-            });
-            
-            // Set active button based on status parameter
-            const activeBtn = document.querySelector(`.seller-filter-btn[data-filter="${status}"]`);
-            if (activeBtn) {
-                activeBtn.classList.add('active');
-                activeBtn.style.background = 'rgba(149,213,178,.2)';
-                activeBtn.style.color = 'var(--accent)';
+            if (typeof window.saSelectStatus === 'function') {
+                window.saSelectStatus(status);
             }
-            
-            // Filter seller cards
-            const cards = document.querySelectorAll('.seller-card');
-            cards.forEach(card => {
-                if (status === 'all') {
-                    card.style.display = '';
-                } else {
-                    const cardStatus = card.getAttribute('data-status');
-                    card.style.display = cardStatus === status ? '' : 'none';
-                }
-            });
         }
 
         // Listing Status Filtering Function
         function filterListingsByStatus(status) {
-            // Update active filter button
-            document.querySelectorAll('.listing-filter-btn').forEach(btn => {
-                btn.classList.remove('active');
-                btn.style.background = 'transparent';
-                btn.style.color = 'rgba(254,250,224,.6)';
-            });
-            
-            // Set active button based on status parameter
-            const activeBtn = document.querySelector(`.listing-filter-btn[data-filter="${status}"]`);
-            if (activeBtn) {
-                activeBtn.classList.add('active');
-                activeBtn.style.background = 'rgba(149,213,178,.2)';
-                activeBtn.style.color = 'var(--accent)';
+            if (typeof window.alSelectStatus === 'function') {
+                window.alSelectStatus(status);
             }
-            
-            // Filter listing cards
-            const cards = document.querySelectorAll('.listing-card');
-            cards.forEach(card => {
-                if (status === 'all') {
-                    card.style.display = '';
-                } else {
-                    const cardStatus = card.getAttribute('data-status');
-                    card.style.display = cardStatus === status ? '' : 'none';
-                }
-            });
         }
 
         // User Management Confirmation Functions
